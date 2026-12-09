@@ -36,3 +36,7 @@ Ask naturally: "Is PROJ-42 ready to ship?", "Which specs are stale for
 PROJ-42?", "Who should own the open bugs in PROJ-42?". Cite issue keys
 and links exactly as returned. Creating subtasks happens only in the
 ShipCheck Jira panel after human confirmation — these tools never write.
+
+Troubleshooting: missing key → ask once, then retry. Permission errors →
+an admin must approve scopes / enable tools in Connected apps; relay
+that, don't loop. Empty sections mean "no findings", not failure.

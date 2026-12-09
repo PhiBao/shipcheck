@@ -37,3 +37,11 @@ should own an unassigned issue.
   result. Do not retry repeatedly.
 - No blockers / no stale docs: say so plainly for that section; do not
   pad with guesses.
+
+## Examples
+
+- "Is PROJ-42 ready to ship?" → `blockersForEpic`, then stale/ownership
+  only if asked or clearly relevant; lead with blockers.
+- "Are our specs up to date for PROJ-42?" → `staleDocsForEpic` only.
+- "Who should pick up the open bugs in PROJ-42?" → `ownerSuggestions`
+  plus `blockersForEpic` to name the ownerless bugs.
