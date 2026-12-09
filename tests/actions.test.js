@@ -56,6 +56,12 @@ describe('action formatters', () => {
     expect(Object.keys(tools.MCP_TOOL_ACTIONS)).toEqual(['blockersForEpic', 'staleDocsForEpic', 'ownerSuggestions']);
     expect(typeof tools.blockersForEpic).toBe('function');
   });
+  it('builds MCP endpoint from ARI and rejects placeholder', () => {
+    const uuid = '11111111-2222-3333-4444-555555555555';
+    expect(tools.mcpEndpoint(`ari:cloud:ecosystem::app/${uuid}`)).toBe(`https://mcp.atlassian.com/forge/${uuid}`);
+    expect(() => tools.mcpEndpoint('ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000')).toThrow();
+    expect(() => tools.mcpEndpoint('nope')).toThrow();
+  });
 });
 
 describe('action handlers (network disabled)', () => {
