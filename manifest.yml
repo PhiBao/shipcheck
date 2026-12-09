@@ -138,6 +138,10 @@ app:
     memoryMB: 256
     architecture: arm64
 permissions:
+  # Scope justifications (T16, see SECURITY.md):
+  # read:jira-work epic/children/remote-link reads · write:jira-work confirmed subtasks only
+  # read:confluence-content.all linked spec page reads · storage:app KVS cache/history
+  # read:graph:* TWG persisted-query object types · write/read:object:jira connector set/get
   scopes:
     - read:jira-work
     - write:jira-work
