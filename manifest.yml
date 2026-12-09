@@ -104,6 +104,7 @@ permissions:
   scopes:
     - read:jira-work
     - write:jira-work
+    - read:confluence-content.all
     - storage:app
     - read:graph:issue:jira
     - read:graph:page:confluence

@@ -34,3 +34,14 @@ npx @forge/cli tunnel                # local hot-reload + logs (Ctrl+C to stop)
 
 Deploy targets: `development` for iteration, `production` for the judge sharing link (T09). See `docs/spike-*.md` for credential-blocked deploy notes.
 
+### Judge / reviewer setup (draft — installation link added at Gate 3)
+
+1. Open the ShipCheck installation link and install on a Jira site (site admin). Products: Jira (panel). Confluence access is used for linked-spec reads.
+2. Approve the requested scopes when prompted: `read:jira-work`, `write:jira-work`, `read:confluence-content.all`, `storage:app` (plus Teamwork Graph read scopes if prompted).
+3. Open any epic issue → **Apps** (grid icon) → **ShipCheck**. The panel checks the epic automatically.
+4. Review Blockers / Stale docs / Ownership. Tap **Why?** for evidence. Select gaps → **Create subtasks** → confirm.
+5. Optional: enable Rovo on the site to ask the ShipCheck Helper why an epic is risky; enable ShipCheck tools under Admin → Apps → Connected apps for MCP clients.
+
+No GitHub token or external setup is required for the core flow.
+
+
