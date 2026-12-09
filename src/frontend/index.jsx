@@ -57,6 +57,11 @@ const App = () => {
   const [confirming, setConfirming] = useState(false);
   const [creating, setCreating] = useState(false);
   const [createResult, setCreateResult] = useState(null);
+  const [showRepo, setShowRepo] = useState(false);
+  const [repoUrl, setRepoUrl] = useState('');
+  const [repoToken, setRepoToken] = useState('');
+  const [repoHasToken, setRepoHasToken] = useState(false);
+  const [repoMsg, setRepoMsg] = useState(null);
 
   const load = useCallback(
     (key, force) => {
@@ -98,6 +103,43 @@ const App = () => {
       setLoading(false);
     }
   }, [contextKey, demo, load]);
+
+  useEffect(() => {
+    if (demo) return;
+    invoke('getRepoConfig')
+      .then((r) => {
+        if (r) {
+          setRepoUrl(r.repositoryUrl || '');
+          setRepoHasToken(Boolean(r.hasToken));
+        }
+      })
+      .catch(() => {});
+  }, [demo]);
+
+  const saveRepo = () => {
+    invoke('saveRepoConfig', { repositoryUrl: repoUrl, token: repoToken || undefined })
+      .then((r) => {
+        if (r && r.ok) {
+          setRepoHasToken(Boolean(r.hasToken));
+          setRepoToken('');
+          setRepoMsg('Saved. Re-check to refresh PR signals.');
+        } else {
+          setRepoMsg((r && r.message) || 'Could not save repo config.');
+        }
+      })
+      .catch(() => setRepoMsg('Could not save repo config. Retry in a moment.'));
+  };
+
+  const removeRepo = () => {
+    invoke('deleteRepoConfig')
+      .then(() => {
+        setRepoUrl('');
+        setRepoToken('');
+        setRepoHasToken(false);
+        setRepoMsg('Removed. Core checks keep working without a repo.');
+      })
+      .catch(() => setRepoMsg('Remove failed. Retry in a moment.'));
+  };
 
   const toggle = (key, val) => setSelected((s) => ({ ...s, [key]: val }));
   const selectedBlockers = ((check && check.blockers) || []).filter((b) => selected[b.key]);
@@ -268,6 +310,29 @@ const App = () => {
           </Text>
         </Stack>
       )}
+
+      <Stack space="space.100">
+        <Button appearance="subtle" onClick={() => setShowRepo((s) => !s)}>
+          {showRepo ? 'Hide repo connection' : 'Connect repo (optional)'}
+        </Button>
+        {showRepo && (
+          <Stack space="space.100">
+            <Text color="subtle">Mirror open pull requests into ShipCheck blockers. Token is stored per-site and never shown. Core checks work without this.</Text>
+            <Textfield label="Repository URL" value={repoUrl} onChange={(e) => setRepoUrl(e.target.value)} placeholder="https://github.com/owner/repo" />
+            <Textfield
+              label={repoHasToken ? 'GitHub token (saved — enter to replace)' : 'GitHub token (optional)'}
+              value={repoToken}
+              onChange={(e) => setRepoToken(e.target.value)}
+              placeholder="Paste token (never shown again)"
+            />
+            <Inline space="space.100">
+              <Button appearance="primary" onClick={saveRepo}>Save repo</Button>
+              <Button appearance="subtle" onClick={removeRepo}>Remove</Button>
+            </Inline>
+            {repoMsg && <Text color="subtle">{repoMsg}</Text>}
+          </Stack>
+        )}
+      </Stack>
     </Stack>
   );
 };

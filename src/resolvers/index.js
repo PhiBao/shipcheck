@@ -17,6 +17,7 @@ import * as jiraClient from '../clients/jira.js';
 import * as confluenceClient from '../clients/confluence.js';
 import * as storage from '../storage/history.js';
 import { spikeEpicSignals } from '../twg/spike-read.js';
+import { fetchOpenPrs, parseRepositoryUrl } from '../twg/connector.js';
 
 const MAX_REMOTE_LINK_ISSUES = 50;
 
@@ -84,6 +85,14 @@ export async function getEpicSignalsCore(deps, epicKeyRaw, opts = {}) {
   }
 
   const pullRequests = deps.getPullRequests ? await deps.getPullRequests(epicKey, issues).catch(() => []) : [];
+  let prSignalsConnected = pullRequests.length > 0;
+  if (deps.isPrSignalsConnected) {
+    try {
+      prSignalsConnected = Boolean(await deps.isPrSignalsConnected());
+    } catch (e) {
+      prSignalsConnected = pullRequests.length > 0;
+    }
+  }
   const blockers = findBlockers({ issues, pullRequests, now: nowIso });
   const staleDocs = findStaleDocs(docs);
   const targetKeys = blockers.filter((b) => b.kind === 'BUG_OWNERLESS').map((b) => b.key);
@@ -109,6 +118,7 @@ export async function getEpicSignalsCore(deps, epicKeyRaw, opts = {}) {
     ownerSuggestions,
     queryKey,
     truncated,
+    prSignalsConnected,
   });
 
   await deps.storage.setCachedEpicCheck(epicKey, check).catch((e) => console.warn('cache write failed', e && e.message));
@@ -194,7 +204,16 @@ const realDeps = {
   storage,
   now: () => new Date().toISOString(),
   tryTwg: tryTwgProd,
-  getPullRequests: async () => [],
+  getPullRequests: async () => {
+    const cfg = await storage.getRepoConfig().catch(() => null);
+    if (!cfg || !cfg.repositoryUrl) return [];
+    const token = await storage.getGithubToken().catch(() => null);
+    return fetchOpenPrs({ repositoryUrl: cfg.repositoryUrl, token: token || undefined });
+  },
+  isPrSignalsConnected: async () => {
+    const cfg = await storage.getRepoConfig().catch(() => null);
+    return Boolean(cfg && cfg.repositoryUrl);
+  },
 };
 
 export const prodDeps = realDeps;
@@ -210,5 +229,30 @@ resolver.define('getEpicSignals', (req) =>
 resolver.define('getHistory', (req) => getHistoryCore(realDeps, req.payload && req.payload.epicKey));
 
 resolver.define('createFollowups', (req) => createFollowupsCore(realDeps, (req && req.payload) || {}));
+
+resolver.define('getRepoConfig', async () => {
+  const cfg = await storage.getRepoConfig().catch(() => null);
+  const token = await storage.getGithubToken().catch(() => null);
+  return { repositoryUrl: (cfg && cfg.repositoryUrl) || null, hasToken: Boolean(token) };
+});
+
+resolver.define('saveRepoConfig', async (req) => {
+  const p = (req && req.payload) || {};
+  try {
+    parseRepositoryUrl(p.repositoryUrl);
+  } catch (e) {
+    return { ok: false, message: e.message };
+  }
+  await storage.setRepoConfig(String(p.repositoryUrl).trim());
+  if (p.token) await storage.setGithubToken(String(p.token));
+  const token = await storage.getGithubToken().catch(() => null);
+  return { ok: true, hasToken: Boolean(token) };
+});
+
+resolver.define('deleteRepoConfig', async () => {
+  await storage.deleteRepoConfig().catch(() => {});
+  await storage.deleteGithubToken().catch(() => {});
+  return { ok: true };
+});
 
 export const handler = resolver.getBindings();

@@ -58,3 +58,18 @@ export async function getGithubToken() {
 export async function deleteGithubToken() {
   await kvs.deleteSecret(GITHUB_TOKEN_KEY);
 }
+
+const REPO_CONFIG_KEY = 'shipcheck:repo-config';
+
+// Non-secret repo URL (regular KVS). Token stays in the secret store above.
+export async function getRepoConfig() {
+  return (await kvs.get(REPO_CONFIG_KEY)) || null;
+}
+
+export async function setRepoConfig(repositoryUrl) {
+  await kvs.set(REPO_CONFIG_KEY, { repositoryUrl });
+}
+
+export async function deleteRepoConfig() {
+  await kvs.delete(REPO_CONFIG_KEY);
+}

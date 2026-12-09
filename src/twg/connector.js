@@ -1,14 +1,76 @@
-// T04 spike: Teamwork Graph connector write path (PR mirror).
+// Teamwork Graph connector + GitHub PR ingest (optional, per-site token).
 // Patterns: https://developer.atlassian.com/platform/forge/build-a-teamwork-graph-connector/
 //   graph.setObjects({ objects, connectionId }), associations issueIdOrKeys.
 // External PR object type string is VERIFY-ON-LOGIN (Query Builder / connector
 // reference): 'external:pull-request' per scopes research. Core panel never
-// depends on this path (T06 native RemoteLink fallback).
+// depends on this path (native fallback in resolver when unconfigured).
 import { graph } from '@forge/teamwork-graph';
+import { fetch as forgeFetch } from '@forge/api';
+import { kvs } from '@forge/kvs';
 
 export const PR_OBJECT_TYPE = 'external:pull-request';
+const ISSUE_KEY_RE = /\b([A-Z][A-Z0-9]+-\d+)\b/;
 
-// Pure transform (unit-testable; reused by T12 upsert).
+export function parseRepositoryUrl(url) {
+  const m = String(url || '')
+    .trim()
+    .match(/^https:\/\/github\.com\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+?)(?:\.git)?\/?$/);
+  if (!m) {
+    throw new Error('parseRepositoryUrl: expected https://github.com/<owner>/<repo>');
+  }
+  const owner = m[1];
+  const repo = m[2].replace(/\.git$/, '');
+  if (owner.startsWith('.') || repo.startsWith('.') || owner === '..' || repo === '..') {
+    throw new Error('parseRepositoryUrl: expected https://github.com/<owner>/<repo>');
+  }
+  return { owner, repo };
+}
+
+function extractIssueKey(...texts) {
+  for (const t of texts) {
+    const m = String(t || '').match(ISSUE_KEY_RE);
+    if (m) return m[1];
+  }
+  return null;
+}
+
+// GitHub pulls-API item -> domain PR input + connector fields.
+// reviewStatus: pulls list has no approval verdict, so open PRs are
+// 'pending' when draft or reviewers requested, else undefined (domain
+// treats non-approved as unreviewed). Never fabricates approval.
+export function mapPullRequest(raw) {
+  const reviewers = Array.isArray(raw.requested_reviewers) ? raw.requested_reviewers.map((u) => u.login) : [];
+  return {
+    id: String(raw.id),
+    number: raw.number,
+    title: raw.title || '',
+    url: raw.html_url,
+    state: 'open',
+    reviewStatus: raw.draft || reviewers.length > 0 ? 'pending' : undefined,
+    requestedReviewers: reviewers,
+    issueKey:
+      extractIssueKey(raw.title) || extractIssueKey(raw.body) || extractIssueKey(raw.head && raw.head.ref),
+    author: (raw.user && raw.user.login) || 'unknown',
+    createdAt: raw.created_at,
+    updatedAt: raw.updated_at,
+  };
+}
+
+export async function fetchOpenPrs({ repositoryUrl, token, fetchImpl } = {}) {
+  const { owner, repo } = parseRepositoryUrl(repositoryUrl);
+  const doFetch = fetchImpl || forgeFetch;
+  const headers = { Accept: 'application/vnd.github+json', 'User-Agent': 'ShipCheck' };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const res = await doFetch(`https://api.github.com/repos/${owner}/${repo}/pulls?state=open&per_page=30`, { headers });
+  if (!res.ok) {
+    throw new Error(`GitHub pulls request failed (${res.status})`);
+  }
+  const data = await res.json();
+  if (!Array.isArray(data)) throw new Error('GitHub pulls request: unexpected response shape');
+  return data.map(mapPullRequest);
+}
+
+// Pure transform (adopted by T04 spike; reused here).
 export function transformPullRequest(pr, nowIso) {
   const now = nowIso || new Date().toISOString();
   return {
@@ -57,21 +119,58 @@ export async function upsertPullRequests(prs, connectionId) {
   return graph.setObjects({ objects, connectionId });
 }
 
+// Fetch + (when connectionId present) mirror into Teamwork Graph.
+// Returns domain PR inputs for the resolver either way.
+export async function syncPullRequests({ repositoryUrl, token, connectionId, fetchImpl } = {}) {
+  const prs = await fetchOpenPrs({ repositoryUrl, token, fetchImpl });
+  let graphResult = null;
+  if (connectionId && prs.length > 0) {
+    graphResult = await upsertPullRequests(prs, connectionId);
+    if (graphResult && graphResult.success === false) {
+      return { success: false, count: prs.length, prs, graphResult };
+    }
+  }
+  return { success: true, count: prs.length, prs, graphResult };
+}
+
 // graph:connector datasource handlers (manifest functions).
 // Keep read-only, idempotent, inexpensive (tutorial guidance).
 export async function validateConnection(request) {
   const props = (request && request.configProperties) || {};
-  if (!props.repositoryUrl || typeof props.repositoryUrl !== 'string') {
-    return {
-      success: false,
-      message: 'repositoryUrl is required to validate the ShipCheck PR mirror connection.',
-    };
+  let parsed;
+  try {
+    parsed = parseRepositoryUrl(props.repositoryUrl);
+  } catch (e) {
+    return { success: false, message: 'repositoryUrl must look like https://github.com/<owner>/<repo>.' };
   }
-  return { success: true };
+  try {
+    const res = await forgeFetch(`https://api.github.com/repos/${parsed.owner}/${parsed.repo}`, {
+      headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'ShipCheck' },
+    });
+    if (res.ok) return { success: true };
+    if (res.status === 404) {
+      return { success: false, message: 'Repository not found (check owner/repo spelling and visibility).' };
+    }
+    throw new Error(`GitHub validation failed with status ${res.status}`);
+  } catch (e) {
+    if (e && e.message && e.message.startsWith('GitHub validation failed')) throw e;
+    throw e;
+  }
 }
 
 export async function onConnectionChange(request) {
   const action = request && request.action;
+  const connectionId = request && request.connectionId;
   console.log(`ShipCheck connector connection change: ${action}`);
+  try {
+    if (connectionId && request.configProperties) {
+      await kvs.setSecret(`shipcheck-connector:${connectionId}`, {
+        repositoryUrl: request.configProperties.repositoryUrl || null,
+        connectionId,
+      });
+    }
+  } catch (e) {
+    console.warn('connector config store failed (non-fatal)');
+  }
   return { success: true, message: `Connection ${action} handled.` };
 }

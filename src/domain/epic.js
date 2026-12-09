@@ -23,6 +23,7 @@ export function assembleEpicCheck({
   queryKey = null,
   cacheTtlSec = EPIC_CHECK_CACHE_TTL_SEC,
   truncated = false,
+  prSignalsConnected = false,
 } = {}) {
   const normalized = normalizeEpicKey(epicKey);
   if (!validateEpicKey(normalized)) {
@@ -38,6 +39,7 @@ export function assembleEpicCheck({
     queryKey: queryKey || null,
     cacheTtl: cacheTtlSec,
     truncated: Boolean(truncated),
+    prSignalsConnected: Boolean(prSignalsConnected),
   };
 }
 

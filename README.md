@@ -14,6 +14,7 @@
 
 - Installation link + App ID: added at Gate 3 (never in repo secrets).
 - Teamwork Graph query `shipcheck_epic_signals`: see README Verification section (T19).
+- Teamwork Graph connector writes open PRs as `external:pull-request` objects with `issueIdOrKeys` associations (`src/twg/connector.js`); verify in Rovo Search after Gate 3 login. Panel footer shows the persisted `queryKey` prefix when the graph read is active.
 
 ## Running
 
