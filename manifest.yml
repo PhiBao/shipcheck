@@ -103,6 +103,7 @@ app:
 permissions:
   scopes:
     - read:jira-work
+    - storage:app
     - read:graph:issue:jira
     - read:graph:page:confluence
     - read:graph:user:atlassian
