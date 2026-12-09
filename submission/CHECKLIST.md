@@ -1,0 +1,40 @@
+# CHECKLIST.md — Gate 3 rule/artifact audit (2026-12-09)
+
+Evidence key: PASS (verified) · FAIL (known gap) · NEEDS-ME (founder action).
+Commands run this session: `npm test` (31 pass), esbuild JSX parse OK,
+manifest YAML OK, `forge lint` → `Not logged in…` (see KNOWN-ISSUES).
+
+## Event rules (Phase 1, https://codegeist2026.devpost.com/rules)
+
+| Rule | Status | Evidence |
+|---|---|---|
+| Forge app + ≥1 product (Jira/Confluence/TWG/Rovo) | PASS (code) | `manifest.yml` jira:issuePanel l.2, rovo:agent l.10, graph:connector l.85 |
+| New or rebuilt on Forge in-window + manifest + ≥1 module | PASS (local) | git log 23 commits from 2026-12-09 (`2bdf7f8`…), manifest + modules |
+| Installable via installation link as shown in video | FAIL→NEEDS-ME | Deploy blocked `Not logged in` (T09); founder: login → `deploy -e production` → Sharing link |
+| Video <5m public YouTube showing working app | FAIL→NEEDS-ME | Mandatory; founder decides/records post-review (AGENTS §23). No script assets made |
+| Category + bonus declaration (1 grand + 1 bonus max) | PASS design / NEEDS-ME confirm | Software Teams + TWG declared in SUBMISSION.md; confirm spike PASS or fall back to MCP |
+| App ID + setup instructions in form | NEEDS-ME / PASS draft | Instructions drafted (README Running, SUBMISSION #8–9); App ID post-login |
+| English, original work, no sponsor-funded prior work | PASS | New codebase; AI use disclosed (README Provenance) |
+| Eligibility attestations (age/jurisdiction/employee) | NEEDS-ME | Founder-only checkboxes; verify country (Quebec/Brazil excluded) |
+| AI-tools + Forge-experience fields | PASS draft | SUBMISSION.md #16–17 (founder edits tone) |
+| Secrets never committed/printed | PASS | `.env` untracked (`git ls-files` clean); `.env.example` names only; history has var names/ellipses only |
+
+## Submission artifacts (AGENTS.md §23)
+
+| Artifact | Status | Evidence |
+|---|---|---|
+| Live deployment without local setup | FAIL→NEEDS-ME | Blocked on founder Atlassian login (exact error in docs/spike-twg-read.md) |
+| Public repo + README §12 + .env.example | FAIL→NEEDS-ME (push) / PASS content | 23 local commits; README full; founder: push to public GitHub + add link |
+| Proof links (install, query, objects, MCP) | PARTIAL | Tests pass locally; TWG/agent/MCP live proof needs login (spike steps ready) |
+| Sponsor write-ups + DX feedback | PASS draft | SUBMISSION.md partner section + field #16 |
+| Diagrams answering a question | PASS | docs/architecture.png, docs/twg-join.png (sources in docs/diagrams/) |
+| Favicon/identity | PASS | assets/mark.svg, assets/favicon.svg |
+| Judge Q&A (§23 six) | PASS draft | QA.md |
+| Logged-out access check | PARTIAL | curl 200: devpost rules, Atlassian docs (2026-12-09); repo/install/video links don't exist yet → re-check at submission |
+
+## Final verify (T24)
+
+`npm test` 31 passed · JSX parse OK · YAML OK · 23 commits · lint/deploy
+blocked only by `Not logged in`. Product is code-complete; submission is
+**not ready to send** until NEEDS-ME items clear (login/deploy/link/video/
+attestations/public repo).
