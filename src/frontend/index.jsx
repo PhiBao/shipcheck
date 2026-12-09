@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import ForgeReconciler, { Text, Button, Link, Checkbox, Stack, Inline, SectionMessage, Textfield, Spinner, Lozenge, useProductContext } from '@forge/react';
+import ForgeReconciler, { Text, Button, Link, Checkbox, Stack, Inline, SectionMessage, Textfield, TextArea, Spinner, Lozenge, useProductContext } from '@forge/react';
 import { invoke } from '@forge/bridge';
 
 // ShipCheck issue panel (T07; tokens T13). Data: resolver getEpicSignals -> EpicCheck.
@@ -47,6 +47,28 @@ function ageLabel(hrs) {
   return `${Math.floor(hrs / 24)}d`;
 }
 
+function buildShipReport(check, createdKeys) {
+  const lines = [`## ShipCheck — ${check.epicKey} (${check.checkedAt})`, ''];
+  lines.push(`### Blockers (${(check.blockers || []).length})`);
+  for (const b of check.blockers || []) {
+    lines.push(`- [${b.key}](${b.url || ''}) — ${b.evidence}`);
+  }
+  lines.push('', `### Stale docs (${(check.staleDocs || []).length})`);
+  for (const d of check.staleDocs || []) {
+    lines.push(`- [${d.title}](${d.url || ''}) — ${d.diffHint} (last edited ${d.lastUpdated})`);
+  }
+  lines.push('', `### Ownership (${(check.ownerSuggestions || []).length})`);
+  for (const o of check.ownerSuggestions || []) {
+    lines.push(`- ${o.issueKey} → ${o.suggestedAccountId} (${Math.round(o.confidence * 100)}%): ${o.reasons.join(', ')}`);
+  }
+  const created = createdKeys && createdKeys.length ? createdKeys : check.subtasksCreated || [];
+  if (created.length) {
+    lines.push('', `Created subtasks: ${created.join(', ')}`);
+  }
+  lines.push('', `Teamwork Graph query: ${check.queryKey || 'native join (TWG read pending login)'}`);
+  return lines.join('\n');
+}
+
 const App = () => {
   const context = useProductContext();
   const contextKey = context && context.extension && context.extension.issue && context.extension.issue.key;
@@ -70,6 +92,9 @@ const App = () => {
   const [repoToken, setRepoToken] = useState('');
   const [repoHasToken, setRepoHasToken] = useState(false);
   const [repoMsg, setRepoMsg] = useState(null);
+  const [historyLine, setHistoryLine] = useState(null);
+  const [reportText, setReportText] = useState(null);
+  const [copyMsg, setCopyMsg] = useState(null);
 
   const load = useCallback(
     (key, force) => {
@@ -94,6 +119,20 @@ const App = () => {
             const sel = {};
             (res.blockers || []).forEach((b) => { sel[b.key] = true; });
             setSelected(sel);
+            invoke('getHistory', { epicKey: res.epicKey })
+              .then((h) => {
+                const entries = (h && h.entries) || [];
+                if (entries.length > 1) {
+                  const prev = entries[entries.length - 2];
+                  const s = prev.summary || {};
+                  setHistoryLine(
+                    `Previous check ${prev.checkedAt}: ${s.blockers || 0} blockers, ${s.staleDocs || 0} stale docs.`
+                  );
+                } else {
+                  setHistoryLine(null);
+                }
+              })
+              .catch(() => setHistoryLine(null));
           }
         })
         .catch(() => setError({ message: 'Could not reach ShipCheck. Retry in a moment.' }))
@@ -327,6 +366,31 @@ const App = () => {
               ))}
             </Stack>
           )}
+          <Inline space="space.100" alignItems="center">
+            <Button
+              appearance="subtle"
+              onClick={() => {
+                const createdKeys = (createResult && createResult.created || []).map((c) => c.key);
+                const md = buildShipReport(check, createdKeys);
+                setReportText(md);
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                  navigator.clipboard
+                    .writeText(md)
+                    .then(() => setCopyMsg('Ship report copied.'))
+                    .catch(() => setCopyMsg('Copy blocked — select the report below to copy manually.'));
+                } else {
+                  setCopyMsg('Select the report below to copy manually.');
+                }
+              }}
+            >
+              Copy ship report
+            </Button>
+            {copyMsg && <Text color="subtle">{copyMsg}</Text>}
+          </Inline>
+          {reportText && (
+            <TextArea label="Ship report (markdown)" value={reportText} onChange={(e) => setReportText(e.target.value)} />
+          )}
+          {historyLine && <Text color="subtle">{historyLine}</Text>}
           <Text color="subtle">
             Last checked {check.checkedAt}{check.fromCache ? ' (cached)' : ''}{check.queryKey ? ` · TWG ${check.queryKey.slice(0, 8)}…` : ''}
           </Text>
