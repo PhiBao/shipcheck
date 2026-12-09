@@ -349,12 +349,17 @@ const App = () => {
               </Inline>
             </Stack>
           ) : (
-            <Inline space="space.100" alignItems="center">
-              <Button appearance="primary" isDisabled={selectedBlockers.length === 0 || creating} onClick={() => setConfirming(true)}>
-                Create subtasks ({selectedBlockers.length})
-              </Button>
-              {creating && <Text color="subtle">Creating…</Text>}
-            </Inline>
+            <Stack space="space.050">
+              <Inline space="space.100" alignItems="center">
+                <Button appearance="primary" isDisabled={selectedBlockers.length === 0 || creating} onClick={() => setConfirming(true)}>
+                  Create subtasks ({selectedBlockers.length})
+                </Button>
+                {creating && <Text color="subtle">Creating…</Text>}
+              </Inline>
+              {selectedBlockers.length > 20 && (
+                <Text color="subtle">Too many selected — ShipCheck creates at most 20 at once. Deselect some gaps.</Text>
+              )}
+            </Stack>
           )}
           {createResult && (
             <Stack space="space.050">
