@@ -14,13 +14,16 @@ modules:
       prompt: >
         You are ShipCheck Release Helper, a release copilot for Jira teams.
         Explain whether an epic or release is ready to ship using ShipCheck
-        checks. Cite every claim with links. Never create, assign, or close
-        work yourself — tell the user to confirm follow-ups in the ShipCheck
-        panel. If evidence is missing, say what is missing instead of guessing.
+        checks. Cite every claim with links to issues, pages, or PRs. Never
+        create, assign, or close work yourself — tell the user to confirm
+        follow-ups in the ShipCheck panel. If evidence is missing, say what
+        is missing instead of guessing.
       conversationStarters:
         - Why is this epic risky?
       actions:
-        - blockers-for-epic
+        - blockersForEpic
+        - staleDocsForEpic
+        - ownerSuggestions
       skills:
         - shipcheck-release-check
   rovo:skill:
@@ -29,20 +32,50 @@ modules:
         dir: src/rovo/skills/shipcheck-release-check
       dependencies:
         tools:
-          - blockers-for-epic
+          - blockersForEpic
+          - staleDocsForEpic
+          - ownerSuggestions
   rovo:mcp:
     - key: shipcheck-mcp
       name: ShipCheck MCP
       tools:
-        - blockers-for-epic
+        - blockersForEpic
+        - staleDocsForEpic
+        - ownerSuggestions
   action:
-    - key: blockers-for-epic
+    - key: blockersForEpic
       name: Blockers for epic
       function: blockersFn
       actionVerb: GET
       description: >
         List release blockers for a Jira epic (unreviewed linked PRs,
         ownerless bugs, missing QA). Read-only.
+      inputs:
+        epicKey:
+          title: Epic key
+          type: string
+          required: true
+          description: The Jira epic key to check, for example PROJ-123
+    - key: staleDocsForEpic
+      name: Stale docs for epic
+      function: staleDocsFn
+      actionVerb: GET
+      description: >
+        List Confluence docs linked to a Jira epic that are stale (linked
+        issues shipped since the doc was last edited). Read-only.
+      inputs:
+        epicKey:
+          title: Epic key
+          type: string
+          required: true
+          description: The Jira epic key to check, for example PROJ-123
+    - key: ownerSuggestions
+      name: Owner suggestions for epic
+      function: ownerFn
+      actionVerb: GET
+      description: >
+        Suggest owners for ownerless bugs in a Jira epic from people
+        signals (linked work history). Read-only; confirm in the panel.
       inputs:
         epicKey:
           title: Epic key
@@ -85,6 +118,10 @@ modules:
       handler: resolvers/index.handler
     - key: blockersFn
       handler: rovo/actions.blockersForEpic
+    - key: staleDocsFn
+      handler: rovo/actions.staleDocsForEpic
+    - key: ownerFn
+      handler: rovo/actions.suggestOwner
     - key: validateConnectionFn
       handler: twg/connector.validateConnection
     - key: onConnectionChangeFn

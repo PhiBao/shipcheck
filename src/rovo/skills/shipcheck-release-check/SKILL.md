@@ -1,19 +1,39 @@
 ---
 name: shipcheck-release-check
-description: Check whether a Jira epic is ready to ship by listing release blockers when a user asks if an epic, release, or version is ready, risky, or blocked.
-allowed-tools: blockers-for-epic
+description: Check whether a Jira epic is ready to ship by listing release blockers, stale linked docs, and ownership suggestions when a user asks if an epic or release is ready, risky, or blocked.
+allowed-tools: blockersForEpic staleDocsForEpic ownerSuggestions
 compatibility: Requires Jira installed and Rovo enabled on the site.
 ---
 
-# ShipCheck release check (T04 spike draft; finalized in T10/T18)
+# ShipCheck release check
 
-Use `blockers-for-epic` when the user asks whether an epic or release is
-ready to ship, why it is risky, or what is blocking it. Pass the epic key
-(for example `PROJ-123`) verbatim. If the key is missing, ask for it first.
+Use this skill when the user asks whether an epic, release, or version is
+ready to ship, why it is risky or blocked, which docs are stale, or who
+should own an unassigned issue.
 
-Summarize the result as blockers first. Cite issue keys and links exactly
-as returned. If the check reports an error or missing permission, relay
-that instead of guessing.
+## Tools
 
-Follow-ups (subtasks, assignments) are created only by the user in the
-ShipCheck panel — never promise to create them from chat.
+- `blockersForEpic` — call first for readiness questions. Pass the epic
+  key (for example `PROJ-123`) verbatim in `epicKey`. If the key is
+  missing, ask for it before calling.
+- `staleDocsForEpic` — call when the user asks about specs, docs, or
+  documentation freshness for the epic.
+- `ownerSuggestions` — call when the user asks who should own, pick up,
+  or be assigned an issue.
+
+## How to answer
+
+1. Lead with blockers. Cite issue keys (and PR numbers) exactly as
+   returned, with links when provided. Never invent keys, ages, or owners.
+2. Group the answer: blockers, then stale docs, then ownership.
+3. End with the next human step: confirm follow-ups in the ShipCheck
+   panel on the epic. Never promise to create or assign work from chat;
+   you cannot write.
+
+## Errors
+
+- Missing key: ask for the epic key, then retry once.
+- Permission needed: relay the admin-approval guidance from the tool
+  result. Do not retry repeatedly.
+- No blockers / no stale docs: say so plainly for that section; do not
+  pad with guesses.

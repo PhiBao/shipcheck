@@ -197,6 +197,8 @@ const realDeps = {
   getPullRequests: async () => [],
 };
 
+export const prodDeps = realDeps;
+
 const resolver = new Resolver();
 
 resolver.define('getText', () => 'ShipCheck ready');
