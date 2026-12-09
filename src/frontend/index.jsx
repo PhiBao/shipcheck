@@ -1,8 +1,16 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import ForgeReconciler, { Text, Button, Link, Checkbox, Stack, Inline, SectionMessage, Textfield, Spinner, useProductContext } from '@forge/react';
+import ForgeReconciler, { Text, Button, Link, Checkbox, Stack, Inline, SectionMessage, Textfield, Spinner, Lozenge, useProductContext } from '@forge/react';
 import { invoke } from '@forge/bridge';
 
-// ShipCheck issue panel (T07). Data: resolver getEpicSignals -> EpicCheck.
+// ShipCheck issue panel (T07; tokens T13). Data: resolver getEpicSignals -> EpicCheck.
+// DESIGN.md tokens map to Atlassian Design System equivalents in-product:
+//   --ship-teal (primary actions, ADH primary) · --ship-ink (default text)
+//   --ship-muted (Text color=subtle) · --ship-line (ADH borders via components)
+//   --ship-amber (Lozenge warning / SectionMessage warning)
+//   --ship-red (Lozenge error / SectionMessage error) — never color alone:
+//   every signal also carries a text label (kind, age, counts).
+// Spacing: 8pt grid via space.100/200 (4pt space.050 for tight stacks).
+// Motion: component defaults only (120ms-class transitions); legible static.
 // Demo states for rehearsal (no fake data on the normal path):
 //   ?shipcheckState=loading|empty|error|noperm|fixture
 
@@ -217,7 +225,14 @@ const App = () => {
           )}
 
           <Stack space="space.100">
-            <Text><strong>Blockers ({(check.blockers || []).length})</strong></Text>
+            <Inline space="space.100" alignItems="center">
+              <Text><strong>Blockers</strong></Text>
+              {(check.blockers || []).length > 0 ? (
+                <Lozenge appearance="error">{(check.blockers || []).length} to clear</Lozenge>
+              ) : (
+                <Text color="subtle">0</Text>
+              )}
+            </Inline>
             {(check.blockers || []).map((b) => (
               <Stack key={b.key} space="space.050">
                 <Inline space="space.100" alignItems="center">
@@ -236,7 +251,14 @@ const App = () => {
           </Stack>
 
           <Stack space="space.100">
-            <Text><strong>Stale docs ({(check.staleDocs || []).length})</strong></Text>
+            <Inline space="space.100" alignItems="center">
+              <Text><strong>Stale docs</strong></Text>
+              {(check.staleDocs || []).length > 0 ? (
+                <Lozenge appearance="warning">{(check.staleDocs || []).length} stale</Lozenge>
+              ) : (
+                <Text color="subtle">0</Text>
+              )}
+            </Inline>
             {(check.staleDocs || []).map((d) => (
               <Inline key={d.pageId} space="space.100" alignItems="center">
                 <Link href={d.url}>{d.title}</Link>
