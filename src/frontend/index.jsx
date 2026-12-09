@@ -224,7 +224,7 @@ const App = () => {
       {!contextKey && demo !== 'fixture' && (
         <Stack space="space.100">
           <Text color="subtle">Open ShipCheck on an epic, or enter an epic key:</Text>
-          <Textfield value={epicKey} onChange={(e) => setEpicKey(e.target.value)} placeholder="PROJ-123" />
+          <Textfield label="Epic key" value={epicKey} onChange={(e) => setEpicKey(e.target.value)} placeholder="PROJ-123" />
           <Button appearance="primary" onClick={() => load(epicKey, false)}>Check epic</Button>
         </Stack>
       )}
@@ -275,7 +275,7 @@ const App = () => {
             {(check.blockers || []).map((b) => (
               <Stack key={b.key} space="space.050">
                 <Inline space="space.100" alignItems="center">
-                  <Checkbox label="" isChecked={Boolean(selected[b.key])} onChange={(e) => toggle(b.key, e.target.checked)} />
+                  <Checkbox label={b.key} isChecked={Boolean(selected[b.key])} onChange={(e) => toggle(b.key, e.target.checked)} />
                   <Link href={b.url}>{b.key}</Link>
                   <Text>{b.kind === 'PR_UNREVIEWED' ? `unreviewed · ${ageLabel(b.ageHrs)}` : b.kind === 'BUG_OWNERLESS' ? `ownerless · ${ageLabel(b.ageHrs)}` : 'missing QA'}</Text>
                   {b.owner && <Text color="subtle">{b.owner}</Text>}
