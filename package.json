@@ -11,7 +11,8 @@
     "@forge/api": "^8.6.0",
     "@forge/bridge": "^7.5.0",
     "@forge/react": "^12.6.1",
-    "@forge/resolver": "^2.0.2"
+    "@forge/resolver": "^2.0.2",
+    "@forge/teamwork-graph": "^5.4.2"
   },
   "devDependencies": {
     "@forge/cli": "^14.2.0",
