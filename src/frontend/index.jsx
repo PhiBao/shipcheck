@@ -1,18 +1,220 @@
-import React, { useEffect, useState } from 'react';
-import { Text } from '@forge/react';
+import React, { useCallback, useEffect, useState } from 'react';
+import ForgeReconciler, { Text, Button, Link, Checkbox, Stack, Inline, SectionMessage, Textfield, Spinner, useProductContext } from '@forge/react';
 import { invoke } from '@forge/bridge';
 
-// T02 hello-world panel. Full ShipCheck panel lands in T07.
-const App = () => {
-  const [text, setText] = useState(null);
+// ShipCheck issue panel (T07). Data: resolver getEpicSignals -> EpicCheck.
+// Demo states for rehearsal (no fake data on the normal path):
+//   ?shipcheckState=loading|empty|error|noperm|fixture
 
-  useEffect(() => {
-    invoke('getText')
-      .then(setText)
-      .catch(() => setText('ShipCheck'));
-  }, []);
-
-  return <Text>{text ? `${text} — open an epic to review its release readiness.` : 'ShipCheck'}</Text>;
+const DEMO_CHECK = {
+  epicKey: 'PROJ-42',
+  checkedAt: '2026-12-10T12:00:00.000Z',
+  blockers: [
+    { kind: 'PR_UNREVIEWED', key: 'PR-881', url: 'https://example.com/pull/881', ageHrs: 52, owner: 'Ana', evidence: 'Open 52h without approval, linked to PROJ-7; reviewers requested: Ana' },
+    { kind: 'BUG_OWNERLESS', key: 'PROJ-119', url: '/browse/PROJ-119', ageHrs: 144, evidence: 'Bug with no assignee for 144h' },
+  ],
+  staleDocs: [
+    { pageId: '111', title: 'Spec Q2', url: '/wiki/spaces/Y/pages/111', lastUpdated: '2026-10-30T12:00:00.000Z', shippedSince: 3, diffHint: '3 linked issues shipped since last edit (first: PROJ-9)' },
+  ],
+  ownerSuggestions: [
+    { issueKey: 'PROJ-119', suggestedAccountId: 'acc-priya', confidence: 0.83, reasons: ['reviewed 2 linked PRs', 'touched 3 linked issues'] },
+  ],
+  subtasksCreated: [],
+  queryKey: null,
+  cacheTtl: 600,
+  truncated: false,
 };
 
-export default App;
+function demoState() {
+  try {
+    return new URLSearchParams(window.location.search).get('shipcheckState');
+  } catch (e) {
+    return null;
+  }
+}
+
+function ageLabel(hrs) {
+  if (hrs == null) return '';
+  if (hrs < 24) return `${hrs}h`;
+  return `${Math.floor(hrs / 24)}d`;
+}
+
+const App = () => {
+  const context = useProductContext();
+  const contextKey = context && context.extension && context.extension.issue && context.extension.issue.key;
+  const demo = demoState();
+
+  const [epicKey, setEpicKey] = useState('');
+  const [check, setCheck] = useState(demo === 'fixture' ? DEMO_CHECK : null);
+  const [error, setError] = useState(
+    demo === 'error' ? { message: 'Could not read this epic right now. Retry in a moment.' } : null
+  );
+  const [needsScope, setNeedsScope] = useState(demo === 'noperm');
+  const [loading, setLoading] = useState(demo !== 'fixture' && demo !== 'error' && demo !== 'noperm');
+  const [selected, setSelected] = useState({});
+  const [detail, setDetail] = useState(null);
+
+  const load = useCallback(
+    (key, force) => {
+      if (!key) {
+        setLoading(false);
+        return;
+      }
+      setLoading(true);
+      setError(null);
+      setNeedsScope(false);
+      invoke('getEpicSignals', { epicKey: key, force: Boolean(force) })
+        .then((res) => {
+          if (res && res.error === 'NEEDS_SCOPE') {
+            setNeedsScope(true);
+            setError({ message: res.message });
+            setCheck(null);
+          } else if (res && res.error) {
+            setError({ message: res.message || res.error });
+            setCheck(null);
+          } else {
+            setCheck(res);
+            const sel = {};
+            (res.blockers || []).forEach((b) => { sel[b.key] = true; });
+            setSelected(sel);
+          }
+        })
+        .catch(() => setError({ message: 'Could not reach ShipCheck. Retry in a moment.' }))
+        .finally(() => setLoading(false));
+    },
+    []
+  );
+
+  useEffect(() => {
+    if (demo) return;
+    if (contextKey) {
+      setEpicKey(contextKey);
+      load(contextKey, false);
+    } else {
+      setLoading(false);
+    }
+  }, [contextKey, demo, load]);
+
+  const toggle = (key, val) => setSelected((s) => ({ ...s, [key]: val }));
+  const selectedBlockers = ((check && check.blockers) || []).filter((b) => selected[b.key]);
+  const totalToClear = check ? (check.blockers || []).length + (check.staleDocs || []).length : 0;
+
+  return (
+    <Stack space="space.200">
+      <Inline space="space.100" alignItems="center">
+        <Text><strong>ShipCheck</strong></Text>
+        {check && <Text color="subtle">{check.epicKey}</Text>}
+        <Button appearance="subtle" onClick={() => load(epicKey || contextKey, true)}>Re-check</Button>
+      </Inline>
+
+      {!contextKey && demo !== 'fixture' && (
+        <Stack space="space.100">
+          <Text color="subtle">Open ShipCheck on an epic, or enter an epic key:</Text>
+          <Textfield value={epicKey} onChange={(e) => setEpicKey(e.target.value)} placeholder="PROJ-123" />
+          <Button appearance="primary" onClick={() => load(epicKey, false)}>Check epic</Button>
+        </Stack>
+      )}
+
+      {loading && (
+        <Inline space="space.100" alignItems="center">
+          <Spinner size="small" />
+          <Text color="subtle">Checking blockers, docs, and owners…</Text>
+        </Inline>
+      )}
+
+      {needsScope && (
+        <SectionMessage appearance="warning" title="Permission needed">
+          <Text>ShipCheck needs permission to read this epic. Ask a Jira admin to approve the app scopes, then retry.</Text>
+        </SectionMessage>
+      )}
+
+      {error && !needsScope && (
+        <SectionMessage appearance="error" title="Could not check this epic">
+          <Text>{error.message} </Text>
+          <Button appearance="subtle" onClick={() => load(epicKey || contextKey, true)}>Retry</Button>
+        </SectionMessage>
+      )}
+
+      {check && !loading && (
+        <Stack space="space.200">
+          {check.truncated && (
+            <SectionMessage appearance="warning" title="Showing partial results">
+              <Text>This epic is large; ShipCheck checked the first items. Re-check after archiving stale issues for a full pass.</Text>
+            </SectionMessage>
+          )}
+
+          {totalToClear === 0 ? (
+            <Text>Nothing blocking — re-check after standup. Linked docs and owners look clear for {check.epicKey}.</Text>
+          ) : (
+            <Text>{totalToClear} thing{totalToClear === 1 ? '' : 's'} to clear before ship.</Text>
+          )}
+
+          <Stack space="space.100">
+            <Text><strong>Blockers ({(check.blockers || []).length})</strong></Text>
+            {(check.blockers || []).map((b) => (
+              <Stack key={b.key} space="space.050">
+                <Inline space="space.100" alignItems="center">
+                  <Checkbox label="" isChecked={Boolean(selected[b.key])} onChange={(e) => toggle(b.key, e.target.checked)} />
+                  <Link href={b.url}>{b.key}</Link>
+                  <Text>{b.kind === 'PR_UNREVIEWED' ? `unreviewed · ${ageLabel(b.ageHrs)}` : b.kind === 'BUG_OWNERLESS' ? `ownerless · ${ageLabel(b.ageHrs)}` : 'missing QA'}</Text>
+                  {b.owner && <Text color="subtle">{b.owner}</Text>}
+                  <Button appearance="subtle" onClick={() => setDetail({ title: b.key, lines: [b.evidence, b.url ? `Open: ${b.key}` : ''] })}>Why?</Button>
+                </Inline>
+              </Stack>
+            ))}
+            {(check.blockers || []).length === 0 && <Text color="subtle">No blockers.</Text>}
+            {check.prSignalsConnected !== true && (
+              <Text color="subtle">PR review signals appear after connecting a repo (optional, below once live).</Text>
+            )}
+          </Stack>
+
+          <Stack space="space.100">
+            <Text><strong>Stale docs ({(check.staleDocs || []).length})</strong></Text>
+            {(check.staleDocs || []).map((d) => (
+              <Inline key={d.pageId} space="space.100" alignItems="center">
+                <Link href={d.url}>{d.title}</Link>
+                <Text color="subtle">{d.diffHint}</Text>
+                <Button appearance="subtle" onClick={() => setDetail({ title: d.title, lines: [d.diffHint, `Last edited: ${d.lastUpdated}`] })}>Why?</Button>
+              </Inline>
+            ))}
+            {(check.staleDocs || []).length === 0 && <Text color="subtle">No stale docs.</Text>}
+          </Stack>
+
+          <Stack space="space.100">
+            <Text><strong>Ownership ({(check.ownerSuggestions || []).length})</strong></Text>
+            {(check.ownerSuggestions || []).map((o) => (
+              <Text key={o.issueKey}>
+                {o.issueKey} → {o.suggestedAccountId} ({Math.round(o.confidence * 100)}%) · {o.reasons.join(', ')}
+              </Text>
+            ))}
+            {(check.ownerSuggestions || []).length === 0 && <Text color="subtle">No suggestions.</Text>}
+          </Stack>
+
+          {detail && (
+            <Stack space="space.100">
+              <Text><strong>{detail.title}</strong></Text>
+              {detail.lines.filter(Boolean).map((line, i) => (
+                <Text key={i} color="subtle">{line}</Text>
+              ))}
+              <Button appearance="subtle" onClick={() => setDetail(null)}>Close</Button>
+            </Stack>
+          )}
+
+          <Inline space="space.100" alignItems="center">
+            <Button appearance="primary" isDisabled>Done in next step</Button>
+            <Text color="subtle">Create subtasks ({selectedBlockers.length} selected)</Text>
+          </Inline>
+          <Text color="subtle">
+            Last checked {check.checkedAt}{check.fromCache ? ' (cached)' : ''}{check.queryKey ? ` · TWG ${check.queryKey.slice(0, 8)}…` : ''}
+          </Text>
+        </Stack>
+      )}
+    </Stack>
+  );
+};
+
+ForgeReconciler.render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>
+);
