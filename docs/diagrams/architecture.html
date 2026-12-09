@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ShipCheck architecture</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono&family=Geist:wght@400;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  body { margin:0; padding:28px 32px; background:#f7f5ef; color:#14161c; font-family:'Geist',system-ui,sans-serif; }
+  .eyebrow { font-family:'Geist Mono',monospace; font-size:11px; letter-spacing:.18em; color:#5b6472; margin:0 0 6px; }
+  h1 { font-family:'Instrument Serif',Georgia,serif; font-weight:400; font-size:34px; margin:0 0 18px; }
+  .svg-wrap { overflow-x:auto; }
+  svg { display:block; }
+  .node-name { font-family:'Geist',system-ui,sans-serif; font-weight:600; font-size:15px; fill:#14161c; }
+  .node-sub { font-family:'Geist Mono',monospace; font-size:10px; fill:#5b6472; }
+  .tag { font-family:'Geist Mono',monospace; font-size:7.5px; letter-spacing:.12em; fill:#5b6472; }
+  .alabel { font-family:'Geist Mono',monospace; font-size:8.5px; letter-spacing:.08em; fill:#14161c; text-anchor:middle; }
+  .legend { font-family:'Geist Mono',monospace; font-size:9px; letter-spacing:.1em; fill:#5b6472; }
+</style>
+</head>
+<body>
+<p class="eyebrow">SHIPCHECK · FORGE APP</p>
+<h1>ShipCheck architecture</h1>
+<div class="svg-wrap">
+<svg role="img" aria-labelledby="architecture-title architecture-desc" viewBox="0 0 1120 640" width="1120" height="640" xmlns="http://www.w3.org/2000/svg">
+  <title id="architecture-title">ShipCheck architecture</title>
+  <desc id="architecture-desc">Tech lead opens an epic in Jira; the UI Kit panel invokes the Forge resolver and domain checks, which read Jira and Confluence, query Teamwork Graph, and cache in Forge KVS. Rovo agent actions and MCP tools share the same checks; optional GitHub PRs mirror into Teamwork Graph.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 z" fill="#5b6472"/></marker>
+    <marker id="arrowAccent" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 z" fill="#0e6b6e"/></marker>
+    <marker id="arrowLink" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 z" fill="#3d5a80"/></marker>
+  </defs>
+  <rect x="0" y="0" width="1120" height="640" fill="#f7f5ef"/>
+  <!-- arrows (before boxes) -->
+  <path d="M208,176 H272" fill="none" stroke="#5b6472" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <rect x="210" y="158" width="60" height="12" fill="#f7f5ef"/><text class="alabel" x="240" y="167">OPEN EPIC</text>
+  <path d="M472,176 H536" fill="none" stroke="#0e6b6e" stroke-width="1.4" marker-end="url(#arrowAccent)"/>
+  <rect x="476" y="158" width="56" height="12" fill="#f7f5ef"/><text class="alabel" x="504" y="167">INVOKE</text>
+  <path d="M536,200 H472" fill="none" stroke="#5b6472" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+  <rect x="476" y="182" width="56" height="12" fill="#f7f5ef"/><text class="alabel" x="504" y="191">SIGNALS</text>
+  <path d="M600,118 V92 Q600,84 608,84 H820" fill="none" stroke="#3d5a80" stroke-width="1.2" marker-end="url(#arrowLink)"/>
+  <rect x="682" y="66" width="56" height="12" fill="#f7f5ef"/><text class="alabel" x="710" y="75">READS</text>
+  <path d="M752,168 H772 Q780,168 780,176 V216 Q780,224 788,224 H820" fill="none" stroke="#3d5a80" stroke-width="1.2" marker-end="url(#arrowLink)"/>
+  <rect x="756" y="230" width="44" height="12" fill="#f7f5ef"/><text class="alabel" x="778" y="239">QUERY</text>
+  <path d="M752,208 H790 Q798,208 798,216 V332 Q798,340 806,340 H820" fill="none" stroke="#5b6472" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <rect x="760" y="346" width="44" height="12" fill="#f7f5ef"/><text class="alabel" x="782" y="355">CACHE</text>
+  <path d="M380,300 V268 H572 Q580,268 580,260 V234" fill="none" stroke="#5b6472" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <rect x="430" y="250" width="60" height="12" fill="#f7f5ef"/><text class="alabel" x="460" y="259">ACTIONS</text>
+  <path d="M644,300 V234" fill="none" stroke="#5b6472" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M1060,448 H1072 Q1080,448 1080,440 V232 Q1080,224 1072,224 H1060" fill="none" stroke="#3d5a80" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrowLink)"/>
+  <rect x="1010" y="272" width="64" height="12" fill="#f7f5ef"/><text class="alabel" x="1042" y="281">SET OBJECTS</text>
+  <path d="M124,212 V334 Q124,342 132,342 H272" fill="none" stroke="#5b6472" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+  <rect x="168" y="324" width="60" height="12" fill="#f7f5ef"/><text class="alabel" x="198" y="333">ASKS WHY?</text>
+  <!-- nodes -->
+  <g>
+    <rect x="40" y="140" width="168" height="72" rx="6" fill="#f7f5ef"/>
+    <rect x="40" y="140" width="168" height="72" rx="6" fill="#ffffff" stroke="#14161c" stroke-opacity=".35"/>
+    <rect x="52" y="152" width="34" height="14" rx="2" fill="#ececec"/><text class="tag" x="69" y="162" text-anchor="middle">USER</text>
+    <text class="node-name" x="96" y="163">Tech lead</text>
+    <text class="node-sub" x="52" y="188">opens epic in Jira</text>
+  </g>
+  <g>
+    <rect x="272" y="128" width="200" height="96" rx="6" fill="#f7f5ef"/>
+    <rect x="272" y="128" width="200" height="96" rx="6" fill="rgba(14,107,110,.08)" stroke="#0e6b6e" stroke-width="1.6"/>
+    <rect x="284" y="140" width="34" height="14" rx="2" fill="#ececec"/><text class="tag" x="301" y="150" text-anchor="middle">FE</text>
+    <text class="node-name" x="326" y="151">ShipCheck panel</text>
+    <text class="node-sub" x="284" y="178">UI Kit · 3 signals</text>
+    <text class="node-sub" x="284" y="196">confirm subtasks</text>
+  </g>
+  <g>
+    <rect x="536" y="118" width="216" height="116" rx="6" fill="#f7f5ef"/>
+    <rect x="536" y="118" width="216" height="116" rx="6" fill="#ffffff" stroke="#14161c" stroke-opacity=".35"/>
+    <rect x="548" y="130" width="34" height="14" rx="2" fill="#ececec"/><text class="tag" x="565" y="140" text-anchor="middle">BE</text>
+    <text class="node-name" x="590" y="141">Resolver + domain</text>
+    <text class="node-sub" x="548" y="166">getEpicSignals · paginate</text>
+    <text class="node-sub" x="548" y="184">blockers · stale · owners</text>
+    <text class="node-sub" x="548" y="202">cache 10m · history</text>
+  </g>
+  <g>
+    <rect x="272" y="300" width="200" height="84" rx="6" fill="#f7f5ef"/>
+    <rect x="272" y="300" width="200" height="84" rx="6" fill="#ffffff" stroke="#14161c" stroke-opacity=".35"/>
+    <rect x="284" y="312" width="34" height="14" rx="2" fill="#ececec"/><text class="tag" x="301" y="322" text-anchor="middle">AI</text>
+    <text class="node-name" x="326" y="323">Rovo agent + skill</text>
+    <text class="node-sub" x="284" y="348">3 read-only actions</text>
+    <text class="node-sub" x="284" y="366">cited answers</text>
+  </g>
+  <g>
+    <rect x="536" y="300" width="216" height="84" rx="6" fill="#f7f5ef"/>
+    <rect x="536" y="300" width="216" height="84" rx="6" fill="#ffffff" stroke="#14161c" stroke-opacity=".35"/>
+    <rect x="548" y="312" width="40" height="14" rx="2" fill="#ececec"/><text class="tag" x="568" y="322" text-anchor="middle">MCP</text>
+    <text class="node-name" x="596" y="323">MCP tools</text>
+    <text class="node-sub" x="548" y="348">Studio · Claude/Cursor</text>
+    <text class="node-sub" x="548" y="366">same 3 checks</text>
+  </g>
+  <g>
+    <rect x="820" y="64" width="240" height="80" rx="6" fill="#f7f5ef"/>
+    <rect x="820" y="64" width="240" height="80" rx="6" fill="#ececec" stroke="#14161c" stroke-opacity=".35"/>
+    <rect x="832" y="76" width="34" height="14" rx="2" fill="#ffffff"/><text class="tag" x="849" y="86" text-anchor="middle">API</text>
+    <text class="node-name" x="874" y="87">Jira + Confluence</text>
+    <text class="node-sub" x="832" y="112">requestJira · children/links</text>
+    <text class="node-sub" x="832" y="130">remote links · page versions</text>
+  </g>
+  <g>
+    <rect x="820" y="184" width="240" height="80" rx="6" fill="#f7f5ef"/>
+    <rect x="820" y="184" width="240" height="80" rx="6" fill="#ececec" stroke="#14161c" stroke-opacity=".35"/>
+    <rect x="832" y="196" width="34" height="14" rx="2" fill="#ffffff"/><text class="tag" x="849" y="206" text-anchor="middle">API</text>
+    <text class="node-name" x="874" y="207">Teamwork Graph</text>
+    <text class="node-sub" x="832" y="232">persisted query · connector</text>
+    <text class="node-sub" x="832" y="250">PR objects · Rovo Search</text>
+  </g>
+  <g>
+    <rect x="820" y="304" width="240" height="72" rx="6" fill="#f7f5ef"/>
+    <rect x="820" y="304" width="240" height="72" rx="6" fill="#ffffff" stroke="#14161c" stroke-opacity=".35" stroke-dasharray="4,3"/>
+    <rect x="832" y="316" width="46" height="14" rx="2" fill="#ececec"/><text class="tag" x="855" y="326" text-anchor="middle">STORE</text>
+    <text class="node-name" x="886" y="327">Forge KVS</text>
+    <text class="node-sub" x="832" y="352">cache · history · secrets</text>
+  </g>
+  <g>
+    <rect x="820" y="416" width="240" height="64" rx="6" fill="#f7f5ef"/>
+    <rect x="820" y="416" width="240" height="64" rx="6" fill="#ffffff" stroke="#14161c" stroke-opacity=".35" stroke-dasharray="4,3"/>
+    <rect x="832" y="428" width="34" height="14" rx="2" fill="#ececec"/><text class="tag" x="849" y="438" text-anchor="middle">EXT</text>
+    <text class="node-name" x="874" y="439">GitHub pulls</text>
+    <text class="node-sub" x="832" y="462">optional · only when connected</text>
+  </g>
+  <!-- legend -->
+  <line x1="40" y1="580" x2="76" y2="580" stroke="#5b6472" stroke-width="1.2"/><text class="legend" x="84" y="584">SYNC REQUEST</text>
+  <line x1="220" y1="580" x2="256" y2="580" stroke="#5b6472" stroke-width="1" stroke-dasharray="4,3"/><text class="legend" x="264" y="584">RETURN / OPTIONAL</text>
+  <line x1="430" y1="580" x2="466" y2="580" stroke="#3d5a80" stroke-width="1.2"/><text class="legend" x="474" y="584">EXTERNAL API</text>
+  <line x1="580" y1="580" x2="616" y2="580" stroke="#0e6b6e" stroke-width="1.4"/><text class="legend" x="624" y="584">HEADLINE PATH</text>
+</svg>
+</div>
+</body>
+</html>
