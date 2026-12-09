@@ -34,6 +34,18 @@ export async function appendHistory(epicKey, entry) {
   return capped;
 }
 
+export async function appendSubtaskHistory(epicKey, createdKeys, nowIso) {
+  return appendHistory(epicKey, {
+    checkedAt: nowIso || new Date().toISOString(),
+    summary: { created: createdKeys.length },
+    subtasksCreated: createdKeys,
+  });
+}
+
+export async function invalidateCache(epicKey) {
+  await kvs.delete(cacheKey(epicKey));
+}
+
 export async function setGithubToken(token) {
   if (!token || typeof token !== 'string') throw new Error('setGithubToken: token required');
   await kvs.setSecret(GITHUB_TOKEN_KEY, token);

@@ -38,7 +38,7 @@ function ownerCandidatesByIssue(issues, targetKeys) {
   return byIssue;
 }
 
-export async function getEpicSignalsCore(deps, epicKeyRaw) {
+export async function getEpicSignalsCore(deps, epicKeyRaw, opts = {}) {
   const nowIso = deps.now();
   const nowMs = Date.parse(nowIso);
   const epicKey = normalizeEpicKey(epicKeyRaw);
@@ -46,8 +46,10 @@ export async function getEpicSignalsCore(deps, epicKeyRaw) {
     return { epicKey: epicKeyRaw || null, error: 'INVALID_EPIC_KEY', message: 'Enter a valid epic key, for example PROJ-123.' };
   }
 
-  const cached = await deps.storage.getCachedEpicCheck(epicKey, EPIC_CHECK_CACHE_TTL_SEC, nowMs).catch(() => null);
-  if (cached) return { ...cached, fromCache: true };
+  if (!opts.force) {
+    const cached = await deps.storage.getCachedEpicCheck(epicKey, EPIC_CHECK_CACHE_TTL_SEC, nowMs).catch(() => null);
+    if (cached) return { ...cached, fromCache: true };
+  }
 
   let children;
   try {
@@ -124,6 +126,57 @@ export async function getHistoryCore(deps, epicKeyRaw) {
   return { epicKey, entries: await deps.storage.getHistory(epicKey) };
 }
 
+const FOLLOWUP_KINDS = new Set(['PR_UNREVIEWED', 'BUG_OWNERLESS', 'QA_MISSING']);
+const MAX_FOLLOWUPS = 20;
+
+// Human-confirmed writes only: caller (panel) confirms selections first.
+// Assignee is editable in the panel and never auto-assigned silently.
+export async function createFollowupsCore(deps, payload = {}) {
+  const epicKey = normalizeEpicKey(payload.epicKey);
+  if (!validateEpicKey(epicKey)) {
+    return { epicKey: payload.epicKey || null, error: 'INVALID_EPIC_KEY', created: [], errors: ['Invalid epic key.'] };
+  }
+  const selections = Array.isArray(payload.selections) ? payload.selections : [];
+  if (selections.length === 0) {
+    return { epicKey, error: 'NO_SELECTIONS', created: [], errors: ['Select at least one gap to create.'] };
+  }
+  if (selections.length > MAX_FOLLOWUPS) {
+    return { epicKey, error: 'TOO_MANY', created: [], errors: [`Create at most ${MAX_FOLLOWUPS} subtasks at once.`] };
+  }
+  for (const s of selections) {
+    const validKey = s && (validateEpicKey(s.key) || /^PR-\d+$/.test(String(s.key || '')));
+    if (!s || !FOLLOWUP_KINDS.has(s.kind) || !validKey || !s.summary || String(s.summary).trim().length === 0 || String(s.summary).length > 200) {
+      return { epicKey, error: 'INVALID_SELECTION', created: [], errors: ['One selection is invalid (kind, key, or summary). Nothing was created.'] };
+    }
+  }
+
+  const created = [];
+  const errors = [];
+  for (const s of selections) {
+    try {
+      const made = await deps.jira.createSubtask({
+        epicKey,
+        summary: String(s.summary).trim(),
+        assigneeAccountId: s.assigneeAccountId || null,
+      });
+      created.push({ forKey: s.key, key: made.key, url: made.url });
+    } catch (e) {
+      const needsScope = Boolean(e && e.needsScope);
+      errors.push({ forKey: s.key, message: needsScope ? 'Permission denied (needs write:jira-work approval).' : 'Create failed for this item.' });
+    }
+  }
+
+  if (created.length > 0) {
+    await deps.storage
+      .appendSubtaskHistory(epicKey, created.map((c) => c.key), deps.now())
+      .catch((e) => console.warn('subtask history append failed', e && e.message));
+    if (deps.storage.invalidateCache) {
+      await deps.storage.invalidateCache(epicKey).catch(() => {});
+    }
+  }
+  return { epicKey, created, errors };
+}
+
 // Prod TWG merge is dormant until the T03 spike registers a persisted
 // query + epic ARI mapping (founder login step). Failures degrade to null.
 async function tryTwgProd() {
@@ -148,8 +201,12 @@ const resolver = new Resolver();
 
 resolver.define('getText', () => 'ShipCheck ready');
 
-resolver.define('getEpicSignals', (req) => getEpicSignalsCore(realDeps, req.payload && req.payload.epicKey));
+resolver.define('getEpicSignals', (req) =>
+  getEpicSignalsCore(realDeps, req.payload && req.payload.epicKey, { force: Boolean(req.payload && req.payload.force) })
+);
 
 resolver.define('getHistory', (req) => getHistoryCore(realDeps, req.payload && req.payload.epicKey));
+
+resolver.define('createFollowups', (req) => createFollowupsCore(realDeps, (req && req.payload) || {}));
 
 export const handler = resolver.getBindings();

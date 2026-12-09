@@ -53,6 +53,10 @@ const App = () => {
   const [loading, setLoading] = useState(demo !== 'fixture' && demo !== 'error' && demo !== 'noperm');
   const [selected, setSelected] = useState({});
   const [detail, setDetail] = useState(null);
+  const [assignees, setAssignees] = useState({});
+  const [confirming, setConfirming] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [createResult, setCreateResult] = useState(null);
 
   const load = useCallback(
     (key, force) => {
@@ -98,6 +102,27 @@ const App = () => {
   const toggle = (key, val) => setSelected((s) => ({ ...s, [key]: val }));
   const selectedBlockers = ((check && check.blockers) || []).filter((b) => selected[b.key]);
   const totalToClear = check ? (check.blockers || []).length + (check.staleDocs || []).length : 0;
+
+  const doCreate = () => {
+    if (!check) return;
+    const selections = selectedBlockers.map((b) => {
+      const suggestion = (check.ownerSuggestions || []).find((o) => o.issueKey === b.key);
+      const assigneeAccountId =
+        assignees[b.key] || (suggestion && suggestion.suggestedAccountId) || (b.kind === 'QA_MISSING' ? b.owner : null) || null;
+      const summary =
+        b.kind === 'PR_UNREVIEWED' ? `Review ${b.key}` : b.kind === 'BUG_OWNERLESS' ? `Assign owner for ${b.key}` : `Add QA for ${b.key}`;
+      return { kind: b.kind, key: b.key, summary, assigneeAccountId };
+    });
+    setCreating(true);
+    invoke('createFollowups', { epicKey: check.epicKey, selections })
+      .then((res) => {
+        setCreateResult(res);
+        setConfirming(false);
+        if (res && res.created && res.created.length > 0) load(check.epicKey, true);
+      })
+      .catch(() => setCreateResult({ created: [], errors: [{ message: 'Create failed. Retry in a moment.' }] }))
+      .finally(() => setCreating(false));
+  };
 
   return (
     <Stack space="space.200">
@@ -158,7 +183,7 @@ const App = () => {
                   <Link href={b.url}>{b.key}</Link>
                   <Text>{b.kind === 'PR_UNREVIEWED' ? `unreviewed · ${ageLabel(b.ageHrs)}` : b.kind === 'BUG_OWNERLESS' ? `ownerless · ${ageLabel(b.ageHrs)}` : 'missing QA'}</Text>
                   {b.owner && <Text color="subtle">{b.owner}</Text>}
-                  <Button appearance="subtle" onClick={() => setDetail({ title: b.key, lines: [b.evidence, b.url ? `Open: ${b.key}` : ''] })}>Why?</Button>
+                  <Button appearance="subtle" onClick={() => setDetail({ title: b.key, lines: [b.evidence, b.url ? `Open: ${b.key}` : ''], blocker: b })}>Why?</Button>
                 </Inline>
               </Stack>
             ))}
@@ -196,14 +221,48 @@ const App = () => {
               {detail.lines.filter(Boolean).map((line, i) => (
                 <Text key={i} color="subtle">{line}</Text>
               ))}
+              {detail.blocker && detail.blocker.kind === 'BUG_OWNERLESS' && (
+                <Textfield
+                  label="Assignee accountId (editable)"
+                  value={
+                    assignees[detail.blocker.key] ||
+                    (((check.ownerSuggestions || []).find((o) => o.issueKey === detail.blocker.key) || {}).suggestedAccountId) ||
+                    ''
+                  }
+                  onChange={(e) => setAssignees((a) => ({ ...a, [detail.blocker.key]: e.target.value }))}
+                  placeholder="accountId or leave blank"
+                />
+              )}
               <Button appearance="subtle" onClick={() => setDetail(null)}>Close</Button>
             </Stack>
           )}
 
-          <Inline space="space.100" alignItems="center">
-            <Button appearance="primary" isDisabled>Done in next step</Button>
-            <Text color="subtle">Create subtasks ({selectedBlockers.length} selected)</Text>
-          </Inline>
+          {confirming ? (
+            <Stack space="space.100">
+              <Text>Confirm creating {selectedBlockers.length} subtask{selectedBlockers.length === 1 ? '' : 's'} on {check.epicKey}?</Text>
+              <Inline space="space.100">
+                <Button appearance="primary" isDisabled={creating} onClick={doCreate}>Confirm create</Button>
+                <Button appearance="subtle" onClick={() => setConfirming(false)}>Cancel</Button>
+              </Inline>
+            </Stack>
+          ) : (
+            <Inline space="space.100" alignItems="center">
+              <Button appearance="primary" isDisabled={selectedBlockers.length === 0 || creating} onClick={() => setConfirming(true)}>
+                Create subtasks ({selectedBlockers.length})
+              </Button>
+              {creating && <Text color="subtle">Creating…</Text>}
+            </Inline>
+          )}
+          {createResult && (
+            <Stack space="space.050">
+              {(createResult.created || []).map((c) => (
+                <Text key={c.key}>Created {c.key}{c.url ? ` (${c.url})` : ''} for {c.forKey}</Text>
+              ))}
+              {(createResult.errors || []).map((e, i) => (
+                <Text key={i} color="subtle">{e.forKey ? `${e.forKey}: ` : ''}{e.message || String(e)}</Text>
+              ))}
+            </Stack>
+          )}
           <Text color="subtle">
             Last checked {check.checkedAt}{check.fromCache ? ' (cached)' : ''}{check.queryKey ? ` · TWG ${check.queryKey.slice(0, 8)}…` : ''}
           </Text>
