@@ -216,7 +216,7 @@ const App = () => {
   return (
     <Stack space="space.200">
       <Inline space="space.100" alignItems="center">
-        <Text><strong>ShipCheck</strong></Text>
+        <Text><strong>✓ ShipCheck</strong></Text>
         {check && <Text color="subtle">{check.epicKey}</Text>}
         <Button appearance="subtle" onClick={() => load(epicKey || contextKey, true)}>Re-check</Button>
       </Inline>

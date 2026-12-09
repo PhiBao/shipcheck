@@ -1,6 +1,6 @@
 # ShipCheck
 
-**The release reviewer that tells you what's missing before you ship.**
+![ShipCheck mark](assets/mark.svg) **The release reviewer that tells you what's missing before you ship.** Favicon: [`assets/favicon.svg`](assets/favicon.svg) (teal tile, white check-wake; legible at 16px).
 
 Forge app for Jira (+ Confluence reads) that joins an epic's work, linked docs,
 pull requests, and people signals into one permission-scoped readiness panel —
