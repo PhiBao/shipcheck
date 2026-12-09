@@ -7,15 +7,94 @@ modules:
       render: native
       title: ShipCheck
       icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  rovo:agent:
+    - key: shipcheck-agent
+      name: ShipCheck Helper
+      description: Release copilot that explains blockers, stale docs, and ownership for a Jira epic with citations.
+      prompt: >
+        You are ShipCheck Release Helper, a release copilot for Jira teams.
+        Explain whether an epic or release is ready to ship using ShipCheck
+        checks. Cite every claim with links. Never create, assign, or close
+        work yourself — tell the user to confirm follow-ups in the ShipCheck
+        panel. If evidence is missing, say what is missing instead of guessing.
+      conversationStarters:
+        - Why is this epic risky?
+      actions:
+        - blockers-for-epic
+      skills:
+        - shipcheck-release-check
+  rovo:skill:
+    - key: shipcheck-release-check
+      source:
+        dir: src/rovo/skills/shipcheck-release-check
+      dependencies:
+        tools:
+          - blockers-for-epic
+  rovo:mcp:
+    - key: shipcheck-mcp
+      name: ShipCheck MCP
+      tools:
+        - blockers-for-epic
+  action:
+    - key: blockers-for-epic
+      name: Blockers for epic
+      function: blockersFn
+      actionVerb: GET
+      description: >
+        List release blockers for a Jira epic (unreviewed linked PRs,
+        ownerless bugs, missing QA). Read-only.
+      inputs:
+        epicKey:
+          title: Epic key
+          type: string
+          required: true
+          description: The Jira epic key to check, for example PROJ-123
+  graph:connector:
+    - key: shipcheck-pr-connector
+      name: ShipCheck PR Mirror
+      capabilities:
+        replicatesPermissions: false
+        syncFidelity: append
+        supportsIncrementalSync: false
+      icons:
+        light: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+        dark: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+      objectTypes:
+        - external:pull-request
+      datasource:
+        formConfiguration:
+          form:
+            - key: connectionDetails
+              type: header
+              title: Connection Details
+              description: Repository whose pull requests ShipCheck mirrors into Teamwork Graph.
+              properties:
+                - key: repositoryUrl
+                  label: Repository URL
+                  type: string
+                  isRequired: true
+          validateConnection:
+            function: validateConnectionFn
+          instructions:
+            - Paste the repository URL whose pull requests should be mirrored.
+            - Core ShipCheck checks work without this connector (native Jira links).
+        onConnectionChange:
+          function: onConnectionChangeFn
   function:
     - key: resolver
       handler: resolvers/index.handler
+    - key: blockersFn
+      handler: rovo/actions.blockersForEpic
+    - key: validateConnectionFn
+      handler: twg/connector.validateConnection
+    - key: onConnectionChangeFn
+      handler: twg/connector.onConnectionChange
 resources:
   - key: main
     path: src/frontend/index.jsx
 app:
   # Placeholder ID — replaced by the real ARI when the founder runs `forge login` + `forge create`/register.
-  # Never commit a real credential; App ID itself is public in the submission (Gate 3), token is not.
+  # TODO(after login): add app.rovo metadata (required for rovo:skill apps from Jan 5, 2027 deploys).
   id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
   runtime:
     name: nodejs24.x
@@ -24,3 +103,12 @@ app:
 permissions:
   scopes:
     - read:jira-work
+    - read:graph:issue:jira
+    - read:graph:page:confluence
+    - read:graph:user:atlassian
+    - write:object:jira
+    - read:object:jira
+  external:
+    fetch:
+      backend:
+        - https://api.github.com
