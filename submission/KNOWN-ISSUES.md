@@ -2,16 +2,13 @@
 
 ## Founder blockers (must clear before submitting)
 
-1. **Atlassian login absent on this machine.** No credentials file;
-   `FORGE_EMAIL`/`FORGE_API_TOKEN` unset. Exact error on lint/deploy:
-   `Not logged in. If a local keychain is available, run forge login,
-   otherwise set environment variables before trying again.`
-   Impact: no production deploy, sharing/install link, App ID, TWG spike
-   registration, agent/MCP live proof, or live rehearsal yet.
-   Unblock (~15 min, founder account): create scoped Forge API token →
-   `export FORGE_EMAIL=… FORGE_API_TOKEN=…` (or `npx @forge/cli login`) →
-   `npx @forge/cli deploy -e production` → Console Sharing (Jira+Confluence)
-   → fresh-site incognito E2E per `docs/rehearsal.md` checklist.
+1. **Atlassian login — RESOLVED 2026-12-12; sharing link remains.** Token in
+   `.env` verified via `forge whoami`; app registered in ShipCheck space
+   (ARI `405fbaf8-…`); lint clean (CLI 16.1); deployed dev+prod v2.0.0;
+   installed Jira+Confluence on demo site `one-atlas-qvtr.atlassian.net`.
+   Remaining: founder generates the judge Sharing link in Console
+   (Distribution — no CLI command), TWG persisted-query registration,
+   live panel E2E in browser, video, public repo push, attestations.
    README disclosure: Verification + Running (live proof “added at Gate 3”).
 2. **Video not made (by rule).** Event requires <5-min public YouTube.
    Per AGENTS.md §23 the agent must not script/record — founder decides

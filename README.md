@@ -20,7 +20,9 @@ tools for AI coding clients.
 3. Tap **Why?** on any row for evidence; select gaps → **Create subtasks** →
    confirm. (No epic handy? Seed one in ~15 min: `docs/demo-fixtures.md`.)
 
-**Proof a judge can check:** install link + App ID (Gate 3) ·
+**Proof a judge can check:** App ID
+`ari:cloud:ecosystem::app/405fbaf8-3c0b-4b30-9ead-0b525509383a` ·
+installation link (Console Sharing, added at Gate 3) ·
 persisted Teamwork Graph query `shipcheck_epic_signals` — query-key prefix
 shown in the panel footer once registered post-login (`src/twg/spike-read.js:59`) ·
 connector objects via `graph.setObjects` (`src/twg/connector.js:119`) ·

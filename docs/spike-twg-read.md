@@ -2,6 +2,11 @@
 
 **Result: BLOCKED (not FAIL) — needs founder Atlassian login.** No PASS claimed.
 
+> **Update 2026-12-12:** login verified (`forge whoami` OK), app registered,
+> lint clean on CLI 16.1, deployed dev+prod v2.0.0, installed on demo site.
+> Remaining spike steps: register `shipcheck_epic_signals` in Query Builder,
+> set `SHIPCHECK_QUERY_KEY`, run echo + epic query. Still no PASS claimed.
+
 ## What was tried (3 genuine attempts, T02)
 
 1. `npx @forge/cli lint` → analytics prompt in non-TTY; fixed with `forge settings set usage-analytics false`.

@@ -10,10 +10,10 @@ manifest YAML OK, `forge lint` → `Not logged in…` (see KNOWN-ISSUES).
 |---|---|---|
 | Forge app + ≥1 product (Jira/Confluence/TWG/Rovo) | PASS (code) | `manifest.yml` jira:issuePanel l.2, rovo:agent l.10, graph:connector l.85 |
 | New or rebuilt on Forge in-window + manifest + ≥1 module | PASS (local) | git log 23 commits from 2026-12-09 (`2bdf7f8`…), manifest + modules |
-| Installable via installation link as shown in video | FAIL→NEEDS-ME | Deploy blocked `Not logged in` (T09); founder: login → `deploy -e production` → Sharing link |
+| Installable via installation link as shown in video | PARTIAL→NEEDS-ME | Prod v2.0.0 deployed + installed on demo site (2026-12-12); judge Sharing link pending (Console Distribution, founder) + video pending |
 | Video <5m public YouTube showing working app | FAIL→NEEDS-ME | Mandatory; founder decides/records post-review (AGENTS §23). No script assets made |
 | Category + bonus declaration (1 grand + 1 bonus max) | PASS design / NEEDS-ME confirm | Software Teams + TWG declared in SUBMISSION.md; confirm spike PASS or fall back to MCP |
-| App ID + setup instructions in form | NEEDS-ME / PASS draft | Instructions drafted (README Running, SUBMISSION #8–9); App ID post-login |
+| App ID + setup instructions in form | PASS | ARI `405fbaf8-…` in SUBMISSION #10; instructions in #8–9 + README Running |
 | English, original work, no sponsor-funded prior work | PASS | New codebase; AI use disclosed (README Provenance) |
 | Eligibility attestations (age/jurisdiction/employee) | NEEDS-ME | Founder-only checkboxes; verify country (Quebec/Brazil excluded) |
 | AI-tools + Forge-experience fields | PASS draft | SUBMISSION.md #16–17 (founder edits tone) |
@@ -23,9 +23,9 @@ manifest YAML OK, `forge lint` → `Not logged in…` (see KNOWN-ISSUES).
 
 | Artifact | Status | Evidence |
 |---|---|---|
-| Live deployment without local setup | FAIL→NEEDS-ME | Blocked on founder Atlassian login (exact error in docs/spike-twg-read.md) |
+| Live deployment without local setup | PARTIAL→NEEDS-ME | Prod deployed v2.0.0 + demo-site install verified via CLI; judge Sharing link pending (founder, Console) |
 | Public repo + README §12 + .env.example | FAIL→NEEDS-ME (push) / PASS content | 23 local commits; README full; founder: push to public GitHub + add link |
-| Proof links (install, query, objects, MCP) | PARTIAL | Tests pass locally; TWG/agent/MCP live proof needs login (spike steps ready) |
+| Proof links (install, query, objects, MCP) | PARTIAL | App ID + deployed versions verified; TWG query/connector/agent/MCP live proof pending spike registration + browser E2E |
 | Sponsor write-ups + DX feedback | PASS draft | SUBMISSION.md partner section + field #16 |
 | Diagrams answering a question | PASS | docs/architecture.png, docs/twg-join.png (sources in docs/diagrams/) |
 | Favicon/identity | PASS | assets/mark.svg, assets/favicon.svg |

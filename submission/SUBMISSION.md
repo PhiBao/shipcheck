@@ -26,15 +26,15 @@ been submitted; no Devpost submission tools have been called.
 5. **Start date:** 2026-12-09 (first commit `2bdf7f8`; project created in-window)
 6. **New or existing?** New
 7. **If existing, explain:** n/a (new). Forge manifest + modules from day one.
-8. **Installation link:** NEEDS-FOUNDER (see Running in README; judge/admin
-   installs on Jira, approves scopes, opens epic → Apps → ShipCheck)
+8. **Installation link:** NEEDS-FOUNDER (Console → Distribution → Sharing;
+   https://developer.atlassian.com/console/myapps/405fbaf8-3c0b-4b30-9ead-0b525509383a/manage/distribution
+   — judge/admin installs on Jira, approves scopes, opens epic → Apps → ShipCheck)
 9. **Testing instructions:** Install via link (Jira; Confluence reads for
    linked specs). Approve scopes. Open epic DEMO-42 pattern
    (`docs/demo-fixtures.md`): expect Blockers/Stale/Ownership. Optional:
    enable Rovo for agent; Connected apps → enable MCP tools for IDE clients.
    No GitHub token required for core.
-10. **App ID:** NEEDS-FOUNDER (Developer Console after login; format
-    `ari:cloud:ecosystem::app/<uuid>` — never commit tokens with it)
+10. **App ID:** `ari:cloud:ecosystem::app/405fbaf8-3c0b-4b30-9ead-0b525509383a`
 11. **How project meets tech requirement:** Forge app (manifest
     `jira:issuePanel`, `rovo:agent/skill/action/mcp`, `graph:connector`)
     integrating Jira (surface + subtask writes), Confluence (spec reads),
