@@ -97,6 +97,7 @@ describe('connector', () => {
     expect(mocks.setObjects).toHaveBeenCalledTimes(1);
     const call = mocks.setObjects.mock.calls[0][0];
     expect(call.connectionId).toBe('conn-1');
-    expect(call.objects).toHaveLength(1);
+    expect(call.objects).toHaveLength(2); // repository entity + 1 PR
+    expect(call.objects[0]['atlassian:repository']).toBeTruthy();
   });
 });

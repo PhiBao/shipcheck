@@ -397,7 +397,7 @@ const App = () => {
           )}
           {historyLine && <Text color="subtle">{historyLine}</Text>}
           <Text color="subtle">
-            Last checked {check.checkedAt}{check.fromCache ? ' (cached)' : ''}{check.queryKey ? ` · TWG ${check.queryKey.slice(0, 8)}…${check.twgChildKeys ? ` (${check.twgChildKeys.length} children)` : ''}` : ''}
+            Last checked {check.checkedAt}{check.fromCache ? ' (cached)' : ''}{check.queryKey ? ` · TWG ${check.queryKey.slice(0, 8)}…${check.twgChildKeys ? ` (${check.twgChildKeys.length} ${check.twgChildKeys.length === 1 ? 'child' : 'children'})` : ''}` : ''}
           </Text>
         </Stack>
       )}

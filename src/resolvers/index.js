@@ -50,6 +50,7 @@ export async function getEpicSignalsCore(deps, epicKeyRaw, opts = {}) {
   if (!validateEpicKey(epicKey)) {
     return { epicKey: epicKeyRaw || null, error: 'INVALID_EPIC_KEY', message: 'Enter a valid epic key, for example PROJ-123.' };
   }
+  console.log(`getEpicSignals epic=${epicKey} force=${Boolean(opts.force)}`);
 
   if (!opts.force) {
     const cached = await deps.storage.getCachedEpicCheck(epicKey, EPIC_CHECK_CACHE_TTL_SEC, nowMs).catch(() => null);
@@ -214,7 +215,10 @@ export async function createFollowupsCore(deps, payload = {}) {
 async function tryTwgProd(epicKey, epicIssue, context) {
   const cloudId = context && context.cloudId;
   const numericId = epicIssue && epicIssue.issueIdNumeric;
-  if (!cloudId || !numericId) return null;
+  if (!cloudId || !numericId) {
+    console.warn(`TWG skipped epic=${epicKey} hasCloudId=${Boolean(cloudId)} hasNumericId=${Boolean(numericId)} ctxKeys=${context ? Object.keys(context).join(',') : 'none'}`);
+    return null;
+  }
   try {
     const ari = `ari:cloud:jira:${cloudId}:issue/${numericId}`;
     const json = await spikeEpicSignals(ari);
@@ -222,7 +226,9 @@ async function tryTwgProd(epicKey, epicIssue, context) {
       console.warn('TWG persisted query failed', JSON.stringify(json.errors).slice(0, 240));
       return null;
     }
-    return { queryKey: SHIPCHECK_QUERY_KEY, childKeys: extractTwgChildKeys(json) };
+    const childKeys = extractTwgChildKeys(json);
+    console.log(`TWG children epic=${epicKey} keys=${childKeys.join(',')}`);
+    return { queryKey: SHIPCHECK_QUERY_KEY, childKeys };
   } catch (e) {
     console.warn('TWG persisted query failed', e && e.message);
     return null;

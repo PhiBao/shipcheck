@@ -158,6 +158,7 @@ permissions:
     - read:graph:user:atlassian
     - write:object:jira
     - read:object:jira
+    - delete:object:jira
   external:
     fetch:
       backend:

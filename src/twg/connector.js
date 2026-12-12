@@ -38,7 +38,7 @@ function extractIssueKey(...texts) {
 // reviewStatus starts as 'pending' when draft/reviewers requested (the
 // pulls list has no verdict); fetchOpenPrs upgrades aged PRs with the real
 // reviews verdict. Approval is never fabricated.
-export function mapPullRequest(raw) {
+export function mapPullRequest(raw, repositoryFullName) {
   const reviewers = Array.isArray(raw.requested_reviewers) ? raw.requested_reviewers.map((u) => u.login) : [];
   return {
     id: String(raw.id),
@@ -46,6 +46,12 @@ export function mapPullRequest(raw) {
     title: raw.title || '',
     url: raw.html_url,
     state: 'open',
+    draft: Boolean(raw.draft),
+    repository: repositoryFullName || null,
+    sourceBranch: (raw.head && raw.head.ref) || 'unknown-branch',
+    sourceBranchUrl: raw.head && raw.head.repo ? raw.head.repo.html_url : undefined,
+    destinationBranch: (raw.base && raw.base.ref) || 'main',
+    destinationBranchUrl: raw.base && raw.base.repo ? raw.base.repo.html_url : undefined,
     reviewStatus: raw.draft || reviewers.length > 0 ? 'pending' : undefined,
     requestedReviewers: reviewers,
     issueKey:
@@ -67,7 +73,7 @@ export async function fetchOpenPrs({ repositoryUrl, token, fetchImpl, nowMs } = 
   }
   const data = await res.json();
   if (!Array.isArray(data)) throw new Error('GitHub pulls request: unexpected response shape');
-  const prs = data.map(mapPullRequest);
+  const prs = data.map((raw) => mapPullRequest(raw, `${owner}/${repo}`));
   // Real approval verdicts for aged blocker candidates only (cap 10 calls).
   const now = nowMs || Date.now();
   const aged = prs.filter((pr) => {
@@ -90,16 +96,26 @@ export async function fetchOpenPrs({ repositoryUrl, token, fetchImpl, nowMs } = 
 }
 
 // Pure transform (adopted by T04 spike; reused here).
+// Shape follows SDK PullRequestObject (@forge/teamwork-graph types):
+// containerKey atlassian:repository, author UserReference {externalId},
+// reviewers Reviewer[], required displayId/sourceBranch/destinationBranch.
 export function transformPullRequest(pr, nowIso) {
   const now = nowIso || new Date().toISOString();
+  const updatedMs = Date.parse(pr.updatedAt || '');
+  const seq = Number.isNaN(updatedMs) ? 1 : Math.floor(updatedMs / 1000);
+  const status = pr.draft ? 'draft' : pr.state === 'merged' ? 'merged' : pr.state === 'closed' ? 'declined' : 'open';
   return {
     schemaVersion: '1.0',
     id: String(pr.id),
-    updateSequenceNumber: 1,
+    updateSequenceNumber: seq,
     displayName: pr.title || `Pull request ${pr.id}`,
     url: pr.url,
     createdAt: pr.createdAt || now,
     lastUpdatedAt: pr.updatedAt || now,
+    containerKey: {
+      type: 'atlassian:repository',
+      value: { repositoryId: pr.repository || 'unknown-repository' },
+    },
     permissions: [
       {
         accessControls: [
@@ -112,6 +128,7 @@ export function transformPullRequest(pr, nowIso) {
     ...(pr.issueKey
       ? {
           associations: {
+            lastUpdatedAt: pr.updatedAt || now,
             set: [
               {
                 associationType: 'issueIdOrKeys',
@@ -121,12 +138,46 @@ export function transformPullRequest(pr, nowIso) {
           },
         }
       : {}),
-    // VERIFY-ON-LOGIN: type-specific subobject fields for external PRs.
     [PR_OBJECT_TYPE]: {
-      number: pr.number,
-      state: pr.state || 'open',
-      author: pr.author || 'unknown',
+      title: pr.title || undefined,
+      displayId: String(pr.number),
+      status,
+      author: pr.author ? { externalId: pr.author } : undefined,
+      sourceBranch: pr.sourceBranch || 'unknown-branch',
+      sourceBranchUrl: pr.sourceBranchUrl || undefined,
+      destinationBranch: pr.destinationBranch || 'main',
+      destinationBranchUrl: pr.destinationBranchUrl || undefined,
+      reviewers: (pr.requestedReviewers || []).map((login) => ({
+        externalId: login,
+        approvalStatus: pr.reviewStatus === 'approved' ? 'approved' : 'unapproved',
+      })),
     },
+  };
+}
+
+// Repository entity must be ingested in the same bulk request as its PRs
+// (server rejects PRs whose containerKey repository is missing).
+export function transformRepository(fullName, nowIso) {
+  const now = nowIso || new Date().toISOString();
+  const name = String(fullName || 'unknown-repository').split('/').pop() || 'unknown-repository';
+  return {
+    schemaVersion: '1.0',
+    id: fullName || 'unknown-repository',
+    updateSequenceNumber: 1,
+    displayName: fullName || 'unknown-repository',
+    url: `https://github.com/${fullName || 'unknown'}`,
+    createdAt: now,
+    lastUpdatedAt: now,
+    permissions: [
+      {
+        accessControls: [
+          {
+            principals: [{ type: 'EVERYONE' }],
+          },
+        ],
+      },
+    ],
+    'atlassian:repository': { name },
   };
 }
 
@@ -134,7 +185,8 @@ export async function upsertPullRequests(prs, connectionId) {
   if (!Array.isArray(prs) || prs.length === 0) {
     return { success: false, error: 'upsertPullRequests: no PRs to ingest' };
   }
-  const objects = prs.slice(0, 100).map((pr) => transformPullRequest(pr));
+  const repoObject = transformRepository(prs[0].repository);
+  const objects = [repoObject, ...prs.slice(0, 99).map((pr) => transformPullRequest(pr))];
   return graph.setObjects({ objects, connectionId });
 }
 
@@ -145,7 +197,12 @@ export async function syncPullRequests({ repositoryUrl, token, connectionId, fet
   let graphResult = null;
   if (connectionId && prs.length > 0) {
     graphResult = await upsertPullRequests(prs, connectionId);
+    const rejected = (graphResult && graphResult.results && graphResult.results.rejected) || [];
+    if (rejected.length > 0) {
+      console.warn('ShipCheck TWG setObjects partially rejected', JSON.stringify(rejected).slice(0, 400));
+    }
     if (graphResult && graphResult.success === false) {
+      console.warn('ShipCheck TWG setObjects failed', JSON.stringify(graphResult).slice(0, 400));
       return { success: false, count: prs.length, prs, graphResult };
     }
   }
@@ -197,7 +254,7 @@ export async function onConnectionChange(request) {
           token: props.token || undefined,
           connectionId,
         });
-        console.log(`ShipCheck connector synced ${out.count} PRs success=${out.success}`);
+        console.log(`ShipCheck connector synced ${out.count} PRs success=${out.success} accepted=${out.graphResult && out.graphResult.results && out.graphResult.results.accepted ? out.graphResult.results.accepted.length : 0}`);
       } catch (e) {
         console.warn('connector sync failed (non-fatal)', e && e.message);
       }
