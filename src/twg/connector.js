@@ -35,9 +35,9 @@ function extractIssueKey(...texts) {
 }
 
 // GitHub pulls-API item -> domain PR input + connector fields.
-// reviewStatus: pulls list has no approval verdict, so open PRs are
-// 'pending' when draft or reviewers requested, else undefined (domain
-// treats non-approved as unreviewed). Never fabricates approval.
+// reviewStatus starts as 'pending' when draft/reviewers requested (the
+// pulls list has no verdict); fetchOpenPrs upgrades aged PRs with the real
+// reviews verdict. Approval is never fabricated.
 export function mapPullRequest(raw) {
   const reviewers = Array.isArray(raw.requested_reviewers) ? raw.requested_reviewers.map((u) => u.login) : [];
   return {
@@ -56,7 +56,7 @@ export function mapPullRequest(raw) {
   };
 }
 
-export async function fetchOpenPrs({ repositoryUrl, token, fetchImpl } = {}) {
+export async function fetchOpenPrs({ repositoryUrl, token, fetchImpl, nowMs } = {}) {
   const { owner, repo } = parseRepositoryUrl(repositoryUrl);
   const doFetch = fetchImpl || forgeFetch;
   const headers = { Accept: 'application/vnd.github+json', 'User-Agent': 'ShipCheck' };
@@ -67,7 +67,26 @@ export async function fetchOpenPrs({ repositoryUrl, token, fetchImpl } = {}) {
   }
   const data = await res.json();
   if (!Array.isArray(data)) throw new Error('GitHub pulls request: unexpected response shape');
-  return data.map(mapPullRequest);
+  const prs = data.map(mapPullRequest);
+  // Real approval verdicts for aged blocker candidates only (cap 10 calls).
+  const now = nowMs || Date.now();
+  const aged = prs.filter((pr) => {
+    const t = Date.parse(pr.updatedAt || '');
+    return !Number.isNaN(t) && now - t >= 48 * 3600000;
+  });
+  for (const pr of aged.slice(0, 10)) {
+    try {
+      const rres = await doFetch(`https://api.github.com/repos/${owner}/${repo}/pulls/${pr.number}/reviews?per_page=100`, { headers });
+      if (!rres.ok) continue;
+      const reviews = await rres.json();
+      if (!Array.isArray(reviews)) continue;
+      if (reviews.some((r) => r.state === 'APPROVED')) pr.reviewStatus = 'approved';
+      else if (reviews.some((r) => r.state === 'CHANGES_REQUESTED')) pr.reviewStatus = 'changes_requested';
+    } catch (e) {
+      // Keep pending/undefined verdict on failure; never fabricate approval.
+    }
+  }
+  return prs;
 }
 
 // Pure transform (adopted by T04 spike; reused here).

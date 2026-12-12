@@ -25,7 +25,7 @@ const DEMO_CHECK = {
     { pageId: '111', title: 'Spec Q2', url: '/wiki/spaces/Y/pages/111', lastUpdated: '2026-10-30T12:00:00.000Z', shippedSince: 3, diffHint: '3 linked issues shipped since last edit (first: PROJ-9)' },
   ],
   ownerSuggestions: [
-    { issueKey: 'PROJ-119', suggestedAccountId: 'acc-priya', confidence: 0.83, reasons: ['reviewed 2 linked PRs', 'touched 3 linked issues'] },
+    { issueKey: 'PROJ-119', suggestedAccountId: 'acc-priya', suggestedDisplayName: 'Priya', confidence: 0.83, reasons: ['reviewed 2 linked PRs', 'touched 3 linked issues'] },
   ],
   subtasksCreated: [],
   queryKey: null,
@@ -59,7 +59,7 @@ function buildShipReport(check, createdKeys) {
   }
   lines.push('', `### Ownership (${(check.ownerSuggestions || []).length})`);
   for (const o of check.ownerSuggestions || []) {
-    lines.push(`- ${o.issueKey} → ${o.suggestedAccountId} (${Math.round(o.confidence * 100)}%): ${o.reasons.join(', ')}`);
+    lines.push(`- ${o.issueKey} → ${o.suggestedDisplayName || o.suggestedAccountId} (${Math.round(o.confidence * 100)}%): ${o.reasons.join(', ')}`);
   }
   const created = createdKeys && createdKeys.length ? createdKeys : check.subtasksCreated || [];
   if (created.length) {
@@ -312,7 +312,7 @@ const App = () => {
             <Text>Ownership ({(check.ownerSuggestions || []).length})</Text>
             {(check.ownerSuggestions || []).map((o) => (
               <Text key={o.issueKey}>
-                {o.issueKey} → {o.suggestedAccountId} ({Math.round(o.confidence * 100)}%) · {o.reasons.join(', ')}
+                {o.issueKey} → {o.suggestedDisplayName || o.suggestedAccountId} ({Math.round(o.confidence * 100)}%) · {o.reasons.join(', ')}
               </Text>
             ))}
             {(check.ownerSuggestions || []).length === 0 && <Text color="subtle">No suggestions.</Text>}

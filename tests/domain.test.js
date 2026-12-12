@@ -98,12 +98,13 @@ describe('ownership', () => {
       candidatesByIssue: {
         'PROJ-1': [
           { accountId: 'acc-a', reviewedCount: 0, touchedCount: 1, editedCount: 0 },
-          { accountId: 'acc-b', reviewedCount: 4, touchedCount: 1, editedCount: 1 },
+          { accountId: 'acc-b', displayName: 'Bee', reviewedCount: 4, touchedCount: 1, editedCount: 1 },
         ],
       },
     });
     expect(out).toHaveLength(1);
     expect(out[0].suggestedAccountId).toBe('acc-b');
+    expect(out[0].suggestedDisplayName).toBe('Bee');
     expect(out[0].confidence).toBeGreaterThan(0.5);
     expect(out[0].reasons.join(' ')).toContain('reviewed 4');
   });

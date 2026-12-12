@@ -3,7 +3,7 @@
 // Errors: thrown Error carries .status; 401/403 set .needsScope = true.
 import api, { route } from '@forge/api';
 
-const FIELDS = ['summary', 'issuetype', 'status', 'assignee', 'updated', 'resolutiondate', 'subtasks'];
+const FIELDS = ['summary', 'issuetype', 'status', 'assignee', 'updated', 'resolutiondate', 'subtasks', 'issuelinks'];
 const PAGE_SIZE = 50;
 const MAX_PAGES = 4; // 200 issues max per check (25s budget guard)
 
@@ -27,6 +27,16 @@ function browseUrl(raw) {
   return raw && raw.key ? `/browse/${raw.key}` : undefined;
 }
 
+// Web/Confluence links carried on issuelinks[].object (in addition to remotelinks).
+export function extractDocUrls(fields) {
+  const urls = new Set();
+  for (const l of (fields && fields.issuelinks) || []) {
+    const u = l.object && l.object.url;
+    if (u) urls.add(u);
+  }
+  return [...urls];
+}
+
 export function parseIssue(raw) {
   const f = (raw && raw.fields) || {};
   const subtasks = Array.isArray(f.subtasks) ? f.subtasks : [];
@@ -46,6 +56,7 @@ export function parseIssue(raw) {
     updatedAt: f.updated,
     resolvedAt: f.resolutiondate || null,
     hasQaSubtask,
+    docUrls: extractDocUrls(f),
     summary: f.summary || '',
   };
 }

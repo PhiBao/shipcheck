@@ -28,6 +28,7 @@ export function suggestOwners({ targetIssueKeys = [], candidatesByIssue = {} } =
       const candidate = {
         issueKey,
         suggestedAccountId: c.accountId,
+        suggestedDisplayName: c.displayName || null,
         confidence,
         reasons: reasonsFor(c),
       };

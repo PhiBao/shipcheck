@@ -41,6 +41,17 @@ describe('parseIssue', () => {
     expect(parsed.hasQaSubtask).toBe(true);
   });
 
+  it('extracts Confluence doc URLs from issuelinks objects', () => {
+    const raw = rawIssue([]);
+    raw.fields.issuelinks = [
+      { object: { url: 'https://example.atlassian.net/wiki/spaces/Y/pages/111/Spec', title: 'Spec' } },
+      { outwardIssue: { key: 'PROJ-2' } },
+      { object: { url: 'https://example.atlassian.net/wiki/spaces/Y/pages/111/Spec' } },
+    ];
+    const parsed = parseIssue(raw);
+    expect(parsed.docUrls).toEqual(['https://example.atlassian.net/wiki/spaces/Y/pages/111/Spec']);
+  });
+
   it('no QA subtask when none match', () => {
     const parsed = parseIssue(rawIssue([{ fields: { issuetype: { name: 'Sub-task' }, summary: 'Polish UI' } }]));
     expect(parsed.hasQaSubtask).toBe(false);

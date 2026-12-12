@@ -55,6 +55,21 @@ describe('connector', () => {
     expect(obj.displayName).toContain('PROJ-7');
   });
 
+  it('upgrades aged PRs with real approval verdict from reviews API', async () => {
+    mocks.fetch.mockImplementation(async (url) => {
+      if (String(url).includes('/reviews')) {
+        return { ok: true, json: async () => [{ state: 'APPROVED' }] };
+      }
+      return { ok: true, json: async () => [ghPr()] };
+    });
+    const prs = await connector.fetchOpenPrs({
+      repositoryUrl: 'https://github.com/example/repo',
+      token: 'test-token-not-real',
+      nowMs: Date.parse('2026-12-12T00:00:00Z'),
+    });
+    expect(prs[0].reviewStatus).toBe('approved');
+  });
+
   it('syncs via mocked GitHub fetch + graph.setObjects', async () => {
     mocks.fetch.mockResolvedValue({ ok: true, json: async () => [ghPr()] });
     mocks.setObjects.mockClear();

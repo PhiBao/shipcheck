@@ -24,14 +24,18 @@ const MAX_REMOTE_LINK_ISSUES = 50;
 function ownerCandidatesByIssue(issues, targetKeys) {
   const byIssue = {};
   const doneAssignees = issues.filter((i) => i.statusCategory === 'Done' && i.assigneeAccountId);
+  const byAccount = new Map();
+  for (const d of doneAssignees) {
+    const cur = byAccount.get(d.assigneeAccountId) || { displayName: null, count: 0 };
+    cur.count += 1;
+    if (!cur.displayName && d.assigneeDisplayName) cur.displayName = d.assigneeDisplayName;
+    byAccount.set(d.assigneeAccountId, cur);
+  }
   for (const key of targetKeys) {
-    const counts = new Map();
-    for (const d of doneAssignees) {
-      counts.set(d.assigneeAccountId, (counts.get(d.assigneeAccountId) || 0) + 1);
-    }
-    byIssue[key] = [...counts.entries()].map(([accountId, touched]) => ({
+    byIssue[key] = [...byAccount.entries()].map(([accountId, v]) => ({
       accountId,
-      touchedCount: touched,
+      displayName: v.displayName,
+      touchedCount: v.count,
       reviewedCount: 0,
       editedCount: 0,
     }));
@@ -68,6 +72,13 @@ export async function getEpicSignalsCore(deps, epicKeyRaw, opts = {}) {
   if (issues.length > MAX_REMOTE_LINK_ISSUES) truncated = true;
 
   const linksByUrl = new Map();
+  const addLink = (url, issueKey) => {
+    if (!linksByUrl.has(url)) linksByUrl.set(url, new Set());
+    linksByUrl.get(url).add(issueKey);
+  };
+  for (const issue of issues.slice(0, MAX_REMOTE_LINK_ISSUES)) {
+    for (const url of issue.docUrls || []) addLink(url, issue.key);
+  }
   for (const issue of issues.slice(0, MAX_REMOTE_LINK_ISSUES)) {
     const links = await deps.jira.getRemoteLinks(issue.key).catch(() => []);
     for (const link of links) {

@@ -55,7 +55,7 @@ export function formatOwners(check) {
   const owners = (check && check.ownerSuggestions) || [];
   if (owners.length === 0) return `No ownership suggestions for ${check.epicKey}.`;
   const lines = owners.map(
-    (o) => `- ${o.issueKey} → ${o.suggestedAccountId} (${Math.round(o.confidence * 100)}%): ${o.reasons.join(', ')}`
+    (o) => `- ${o.issueKey} → ${o.suggestedDisplayName || o.suggestedAccountId} (${Math.round(o.confidence * 100)}%): ${o.reasons.join(', ')}`
   );
   return [`Ownership suggestions for ${check.epicKey} (confirm in the ShipCheck panel):`, ...lines].join('\n');
 }
