@@ -10,14 +10,15 @@ modules:
   rovo:agent:
     - key: shipcheck-agent
       name: ShipCheck Helper
-      description: Release copilot that explains blockers, stale docs, and ownership for a Jira epic with citations.
+      description: Release copilot that explains blockers, stale docs, and ownership
+        for a Jira epic with citations.
       prompt: >
         You are ShipCheck Release Helper, a release copilot for Jira teams.
         Explain whether an epic or release is ready to ship using ShipCheck
         checks. Cite every claim with links to issues, pages, or PRs. Never
         create, assign, or close work yourself — tell the user to confirm
-        follow-ups in the ShipCheck panel. If evidence is missing, say what
-        is missing instead of guessing.
+        follow-ups in the ShipCheck panel. If evidence is missing, say what is
+        missing instead of guessing.
       conversationStarters:
         - Why is this epic risky?
       actions:
@@ -48,8 +49,8 @@ modules:
       function: blockersFn
       actionVerb: GET
       description: >
-        List release blockers for a Jira epic (unreviewed linked PRs,
-        ownerless bugs, missing QA). Read-only.
+        List release blockers for a Jira epic (unreviewed linked PRs, ownerless
+        bugs, missing QA). Read-only.
       inputs:
         epicKey:
           title: Epic key
@@ -61,8 +62,8 @@ modules:
       function: staleDocsFn
       actionVerb: GET
       description: >
-        List Confluence docs linked to a Jira epic that are stale (linked
-        issues shipped since the doc was last edited). Read-only.
+        List Confluence docs linked to a Jira epic that are stale (linked issues
+        shipped since the doc was last edited). Read-only.
       inputs:
         epicKey:
           title: Epic key
@@ -74,8 +75,8 @@ modules:
       function: ownerFn
       actionVerb: GET
       description: >
-        Suggest owners for ownerless bugs in a Jira epic from people
-        signals (linked work history). Read-only; confirm in the panel.
+        Suggest owners for ownerless bugs in a Jira epic from people signals
+        (linked work history). Read-only; confirm in the panel.
       inputs:
         epicKey:
           title: Epic key
@@ -93,14 +94,15 @@ modules:
         light: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
         dark: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
       objectTypes:
-        - external:pull-request
+        - atlassian:pull-request
       datasource:
         formConfiguration:
           form:
             - key: connectionDetails
               type: header
               title: Connection Details
-              description: Repository whose pull requests ShipCheck mirrors into Teamwork Graph.
+              description: Repository whose pull requests ShipCheck mirrors into Teamwork
+                Graph.
               properties:
                 - key: repositoryUrl
                   label: Repository URL
@@ -110,7 +112,8 @@ modules:
             function: validateConnectionFn
           instructions:
             - Paste the repository URL whose pull requests should be mirrored.
-            - Core ShipCheck checks work without this connector (native Jira links).
+            - Core ShipCheck checks work without this connector (native Jira
+              links).
         onConnectionChange:
           function: onConnectionChangeFn
   function:
@@ -130,18 +133,21 @@ resources:
   - key: main
     path: src/frontend/index.jsx
 app:
-  # Placeholder ID — replaced by the real ARI when the founder runs `forge login` + `forge create`/register.
-  # TODO(after login): add app.rovo metadata (required for rovo:skill apps from Jan 5, 2027 deploys).
-  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  # Real app ARI minted 2026-12-12 in Developer Space "ShipCheck" (e0192780-…).
+  id: ari:cloud:ecosystem::app/405fbaf8-3c0b-4b30-9ead-0b525509383a
   runtime:
     name: nodejs24.x
     memoryMB: 256
     architecture: arm64
+  rovo:
+    tag: shipchk
+    description: "Release reviewer: epic blockers, stale docs, ownership for Jira"
+    keywords:
+      - release
+      - blockers
+      - stale-docs
+      - jira
 permissions:
-  # Scope justifications (T16, see SECURITY.md):
-  # read:jira-work epic/children/remote-link reads · write:jira-work confirmed subtasks only
-  # read:confluence-content.all linked spec page reads · storage:app KVS cache/history
-  # read:graph:* TWG persisted-query object types · write/read:object:jira connector set/get
   scopes:
     - read:jira-work
     - write:jira-work
@@ -155,4 +161,4 @@ permissions:
   external:
     fetch:
       backend:
-        - https://api.github.com
+        - address: https://api.github.com

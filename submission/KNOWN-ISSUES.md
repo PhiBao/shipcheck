@@ -25,7 +25,7 @@
 ## Verify-on-login product risks (code ready, shapes unconfirmed live)
 
 - TWG persisted-query Cypher relationships (`src/twg/query.cql` candidates)
-  and connector objectType `external:pull-request` fields must be validated
+  and connector objectType `atlassian:pull-request` fields must be validated
   in Query Builder; panel falls back to native join meanwhile (README
   Verification/Limitations disclose this).
 - Jira `parent =` JQL + `/search/jql` pagination and Confluence scope

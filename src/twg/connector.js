@@ -2,13 +2,13 @@
 // Patterns: https://developer.atlassian.com/platform/forge/build-a-teamwork-graph-connector/
 //   graph.setObjects({ objects, connectionId }), associations issueIdOrKeys.
 // External PR object type string is VERIFY-ON-LOGIN (Query Builder / connector
-// reference): 'external:pull-request' per scopes research. Core panel never
+// reference): 'atlassian:pull-request' (lint-verified 2026-12-12). Core panel never
 // depends on this path (native fallback in resolver when unconfigured).
 import { graph } from '@forge/teamwork-graph';
 import { fetch as forgeFetch } from '@forge/api';
 import { kvs } from '@forge/kvs';
 
-export const PR_OBJECT_TYPE = 'external:pull-request';
+export const PR_OBJECT_TYPE = 'atlassian:pull-request';
 const ISSUE_KEY_RE = /\b([A-Z][A-Z0-9]+-\d+)\b/;
 
 export function parseRepositoryUrl(url) {

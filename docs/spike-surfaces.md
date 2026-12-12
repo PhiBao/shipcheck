@@ -4,7 +4,7 @@
 
 | Surface | Code/manifest | Verify after login |
 |---|---|---|
-| TWG write (`setObjects`) | `src/twg/connector.js` (`transformPullRequest`, `upsertPullRequests`), `graph:connector` module | `graph.setObjects` 1 ExternalPullRequest with `issueIdOrKeys`; object appears in Rovo Search. Confirm objectType string `external:pull-request` in Query Builder first. |
+| TWG write (`setObjects`) | `src/twg/connector.js` (`transformPullRequest`, `upsertPullRequests`), `graph:connector` module | `graph.setObjects` 1 ExternalPullRequest with `issueIdOrKeys`; object appears in Rovo Search. Confirm objectType string `atlassian:pull-request` in Query Builder first. |
 | Rovo agent | `rovo:agent` `shipcheck-agent` (prompt in `src/rovo/prompt.md`) | Enable agent in Rovo Chat; ask "Why is EPIC-X risky?" — T10 wires real checks (T04 handler is spike-labeled). |
 | Skill + action | `rovo:skill` `shipcheck-release-check`, `action` `blockers-for-epic` → `src/rovo/actions.js` | Skill selects on release-readiness prompts; action returns spike message pre-T10. |
 | MCP | `rovo:mcp` `shipcheck-mcp` (tools: `blockers-for-epic`) | Rovo Studio Connected apps lists tool; external clients via `https://mcp.atlassian.com/forge/<appId>` after admin enables tools (Connected apps). |

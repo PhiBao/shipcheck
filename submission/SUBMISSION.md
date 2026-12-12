@@ -66,7 +66,7 @@ been submitted; no Devpost submission tools have been called.
 
 ## Partner write-up (Teamwork Graph, declared)
 
-Integrated: connector mirrors open PRs as `external:pull-request` objects
+Integrated: connector mirrors open PRs as `atlassian:pull-request` objects
 with `issueIdOrKeys` associations (`src/twg/connector.js`); persisted query
 `shipcheck_epic_signals` joins epic → work/pages/PRs/people for panel +
 agent citations (`src/twg/spike-read.js`). Why necessary: the join *is* the
