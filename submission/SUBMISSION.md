@@ -13,8 +13,18 @@ been submitted; no Devpost submission tools have been called.
   (mandatory; founder records/decides form after build review).
 - **Built with:** Atlassian Forge, Jira, Confluence, Teamwork Graph, Rovo,
   MCP, TypeScript, React (UI Kit)
-- **Links:** repo (this repo) · installation link NEEDS-FOUNDER (post-login:
+- **Links:** repo https://github.com/PhiBao/shipcheck ·
+  privacy https://github.com/PhiBao/shipcheck/blob/main/PRIVACY.md ·
+  terms https://github.com/PhiBao/shipcheck/blob/main/TERMS.md ·
+  installation link NEEDS-FOUNDER (post-login:
   `forge deploy -e production` → Console Sharing) · docs: README, SECURITY.md
+
+## Sharing / listing form values (paste-ready)
+
+- **Company/Department:** ShipCheck
+- **Customer support contact:** kiter0211@gmail.com
+- **Privacy policy:** https://github.com/PhiBao/shipcheck/blob/main/PRIVACY.md
+- **Terms of service:** https://github.com/PhiBao/shipcheck/blob/main/TERMS.md
 
 ## Custom questions (in form order)
 

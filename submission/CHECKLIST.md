@@ -24,13 +24,13 @@ manifest YAML OK, `forge lint` → `Not logged in…` (see KNOWN-ISSUES).
 | Artifact | Status | Evidence |
 |---|---|---|
 | Live deployment without local setup | PARTIAL→NEEDS-ME | Prod deployed v2.0.0 + demo-site install verified via CLI; judge Sharing link pending (founder, Console) |
-| Public repo + README §12 + .env.example | FAIL→NEEDS-ME (push) / PASS content | 23 local commits; README full; founder: push to public GitHub + add link |
+| Public repo + README §12 + .env.example | PASS | https://github.com/PhiBao/shipcheck (PUBLIC, pushed 2026-12-12); README full; `.env` ignored/untracked |
 | Proof links (install, query, objects, MCP) | PARTIAL | App ID + deployed versions verified; TWG query/connector/agent/MCP live proof pending spike registration + browser E2E |
 | Sponsor write-ups + DX feedback | PASS draft | SUBMISSION.md partner section + field #16 |
 | Diagrams answering a question | PASS | docs/architecture.png, docs/twg-join.png (sources in docs/diagrams/) |
 | Favicon/identity | PASS | assets/mark.svg, assets/favicon.svg |
 | Judge Q&A (§23 six) | PASS draft | QA.md |
-| Logged-out access check | PARTIAL | curl 200: devpost rules, Atlassian docs (2026-12-09); repo/install/video links don't exist yet → re-check at submission |
+| Logged-out access check | PARTIAL | curl 200 (2026-12-12): repo, PRIVACY.md, TERMS.md, devpost rules, Atlassian docs; install/video links pending → re-check at submission |
 
 ## Final verify (T24 + live E2E 2026-12-12)
 

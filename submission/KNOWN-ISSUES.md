@@ -9,8 +9,8 @@
    Remaining: founder generates the judge Sharing link in Console
    (Distribution — no CLI command), TWG persisted-query registration
    (attempted 2026-12-12 in Query Builder: generic execution errors —
-   see docs/spike-twg-read.md), MCP Studio listing check, video, public
-   repo push, attestations. Panel/agent/write-path E2E verified live
+   see docs/spike-twg-read.md), MCP Studio listing check, video,
+   attestations. Panel/agent/write-path E2E verified live
    2026-12-12 on the demo site (MSD-4 lifecycle; subtasks MSD-19/MSD-20
    created on demo data). If TWG registration stays blocked, declare the
    MCP bonus instead at Gate 3 (founder decision).
@@ -19,8 +19,8 @@
    Per AGENTS.md §23 the agent must not script/record — founder decides
    form and records after reviewing this pack. Rehearsal beats in
    `docs/rehearsal.md` are the plan.
-3. **Repo is local only.** 23 commits in `/home/kiter/codegeist`, no remote.
-   Founder: push to a public GitHub repo and use that URL in Devpost.
+3. **Repo public — DONE 2026-12-12:** https://github.com/PhiBao/shipcheck
+   (PUBLIC; PRIVACY.md/TERMS.md verified HTTP 200).
 4. **Attestations + submitter fields** (type/country/province/org, age/
    jurisdiction/employee checkboxes, skills/reuse answers) are founder-only.
 

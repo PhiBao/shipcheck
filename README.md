@@ -20,7 +20,9 @@ tools for AI coding clients.
 3. Tap **Why?** on any row for evidence; select gaps → **Create subtasks** →
    confirm. (No epic handy? Seed one in ~15 min: `docs/demo-fixtures.md`.)
 
-**Proof a judge can check:** App ID
+**Proof a judge can check:** repo https://github.com/PhiBao/shipcheck ·
+[Privacy](https://github.com/PhiBao/shipcheck/blob/main/PRIVACY.md) ·
+[Terms](https://github.com/PhiBao/shipcheck/blob/main/TERMS.md) · App ID
 `ari:cloud:ecosystem::app/405fbaf8-3c0b-4b30-9ead-0b525509383a` ·
 installation link (Console Sharing, added at Gate 3) ·
 persisted Teamwork Graph query `shipcheck_epic_signals` — query-key prefix
