@@ -188,6 +188,20 @@ export async function onConnectionChange(request) {
         connectionId,
       });
     }
+    // Mirror current open PRs into Teamwork Graph on connect/update.
+    const props = (request && request.configProperties) || {};
+    if (action !== 'DELETED' && connectionId && props.repositoryUrl) {
+      try {
+        const out = await syncPullRequests({
+          repositoryUrl: props.repositoryUrl,
+          token: props.token || undefined,
+          connectionId,
+        });
+        console.log(`ShipCheck connector synced ${out.count} PRs success=${out.success}`);
+      } catch (e) {
+        console.warn('connector sync failed (non-fatal)', e && e.message);
+      }
+    }
   } catch (e) {
     console.warn('connector config store failed (non-fatal)');
   }

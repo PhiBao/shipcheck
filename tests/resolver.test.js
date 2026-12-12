@@ -41,7 +41,7 @@ function fakeDeps() {
   const history = new Map();
   return {
     now: () => NOW,
-    tryTwg: async () => 'test-query-key',
+    tryTwg: async () => ({ queryKey: 'test-query-key', childKeys: ['PROJ-9', 'PROJ-1'] }),
     storage: {
       getCachedEpicCheck: async (k) => cache.get(k) || null,
       setCachedEpicCheck: async (k, v) => { cache.set(k, v); },
@@ -86,6 +86,7 @@ describe('getEpicSignalsCore', () => {
     expect(check.ownerSuggestions).toHaveLength(1);
     expect(check.ownerSuggestions[0].suggestedAccountId).toBe('acc-priya');
     expect(check.queryKey).toBe('test-query-key');
+    expect(check.twgChildKeys).toEqual(['PROJ-9', 'PROJ-1']);
   });
 
   it('second call hits cache', async () => {

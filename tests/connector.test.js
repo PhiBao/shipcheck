@@ -70,6 +70,19 @@ describe('connector', () => {
     expect(prs[0].reviewStatus).toBe('approved');
   });
 
+  it('onConnectionChange CREATED syncs PRs into Teamwork Graph', async () => {
+    mocks.fetch.mockResolvedValue({ ok: true, json: async () => [ghPr()] });
+    mocks.setObjects.mockClear();
+    const res = await connector.onConnectionChange({
+      action: 'CREATED',
+      connectionId: 'conn-9',
+      configProperties: { repositoryUrl: 'https://github.com/example/repo' },
+    });
+    expect(res.success).toBe(true);
+    expect(mocks.setObjects).toHaveBeenCalledTimes(1);
+    expect(mocks.setObjects.mock.calls[0][0].connectionId).toBe('conn-9');
+  });
+
   it('syncs via mocked GitHub fetch + graph.setObjects', async () => {
     mocks.fetch.mockResolvedValue({ ok: true, json: async () => [ghPr()] });
     mocks.setObjects.mockClear();

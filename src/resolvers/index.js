@@ -16,7 +16,7 @@ import {
 import * as jiraClient from '../clients/jira.js';
 import * as confluenceClient from '../clients/confluence.js';
 import * as storage from '../storage/history.js';
-import { spikeEpicSignals } from '../twg/spike-read.js';
+import { spikeEpicSignals, extractTwgChildKeys, SHIPCHECK_QUERY_KEY } from '../twg/spike-read.js';
 import { fetchOpenPrs, parseRepositoryUrl } from '../twg/connector.js';
 
 const MAX_REMOTE_LINK_ISSUES = 50;
@@ -114,11 +114,18 @@ export async function getEpicSignalsCore(deps, epicKeyRaw, opts = {}) {
   });
 
   let queryKey = null;
+  let twgChildKeys = null;
   if (deps.tryTwg) {
     try {
-      queryKey = (await deps.tryTwg(epicKey)) || null;
+      const epicIssue = deps.jira.getIssue ? await deps.jira.getIssue(epicKey).catch(() => null) : null;
+      const twgResult = await deps.tryTwg(epicKey, epicIssue, opts.context);
+      if (twgResult && twgResult.queryKey) {
+        queryKey = twgResult.queryKey;
+        twgChildKeys = Array.isArray(twgResult.childKeys) ? twgResult.childKeys : null;
+      }
     } catch (e) {
       queryKey = null; // TWG optional merge; native join already succeeded.
+      twgChildKeys = null;
     }
   }
 
@@ -129,6 +136,7 @@ export async function getEpicSignalsCore(deps, epicKeyRaw, opts = {}) {
     staleDocs,
     ownerSuggestions,
     queryKey,
+    twgChildKeys,
     truncated,
     prSignalsConnected,
   });
@@ -200,13 +208,23 @@ export async function createFollowupsCore(deps, payload = {}) {
   return { epicKey, created, errors };
 }
 
-// Prod TWG merge is dormant until the T03 spike registers a persisted
-// query + epic ARI mapping (founder login step). Failures degrade to null.
-async function tryTwgProd() {
+// Prod TWG merge: registered persisted query (shipcheck-epic-children)
+// executed with the epic ARI built from Forge context cloudId + numeric
+// issue id. Any failure degrades to null; native join already succeeded.
+async function tryTwgProd(epicKey, epicIssue, context) {
+  const cloudId = context && context.cloudId;
+  const numericId = epicIssue && epicIssue.issueIdNumeric;
+  if (!cloudId || !numericId) return null;
   try {
-    await spikeEpicSignals('ari:cloud:jira:REPLACE_CLOUD_ID:issue/REPLACE_ID');
-    return null;
+    const ari = `ari:cloud:jira:${cloudId}:issue/${numericId}`;
+    const json = await spikeEpicSignals(ari);
+    if (json && json.errors && json.errors.length) {
+      console.warn('TWG persisted query failed', JSON.stringify(json.errors).slice(0, 240));
+      return null;
+    }
+    return { queryKey: SHIPCHECK_QUERY_KEY, childKeys: extractTwgChildKeys(json) };
   } catch (e) {
+    console.warn('TWG persisted query failed', e && e.message);
     return null;
   }
 }
@@ -236,7 +254,7 @@ const resolver = new Resolver();
 resolver.define('getText', () => 'ShipCheck ready');
 
 resolver.define('getEpicSignals', (req) =>
-  getEpicSignalsCore(realDeps, req.payload && req.payload.epicKey, { force: Boolean(req.payload && req.payload.force) })
+  getEpicSignalsCore(realDeps, req.payload && req.payload.epicKey, { force: Boolean(req.payload && req.payload.force), context: req.context })
 );
 
 resolver.define('getHistory', (req) => getHistoryCore(realDeps, req.payload && req.payload.epicKey));

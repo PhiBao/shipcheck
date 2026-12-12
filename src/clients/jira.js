@@ -48,6 +48,7 @@ export function parseIssue(raw) {
   const catKey = f.status && f.status.statusCategory && f.status.statusCategory.key;
   return {
     key: raw.key,
+    issueIdNumeric: raw.id ? String(raw.id) : null,
     url: browseUrl(raw),
     issueType: (f.issuetype && f.issuetype.name) || 'Unknown',
     statusCategory: catKey === 'done' ? 'Done' : 'In Progress',
