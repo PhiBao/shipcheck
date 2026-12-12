@@ -46,3 +46,28 @@ T06 resolver merges optional TWG result with native Jira/Confluence reads; missi
   discovery (Query Assistant / object-type docs for exact labels + ARI
   format) or Atlassian support — founder/Gate 3 decision: persist TWG bonus
   effort vs declare MCP bonus (already implemented + lint-clean).
+
+## Update 2026-12-12 (later) — REGISTERED + LIVE (PASS)
+
+Schema learned from docs + validation errors:
+- Cypher label `JiraWorkItem` resolves to node type `JiraIssue`; filtering by
+  `{key: ...}` fails ("Field 'key' does not exist") — filter by `{ari: $epicAri}`.
+- ARI format confirmed live: `ari:cloud:jira:<cloudId>:issue/<numericId>`
+  (MSD-4 = issue/64266 on cloud 1a852750-…).
+- Relationship: `jira_work_item_has_child_jira_work_item` (docs example).
+
+Registered via Query Builder Save flow (REST with API-token basic auth
+returned 401; browser-session REST was CORS-blocked; UI save worked):
+- Name `shipcheck-epic-children`, app shipcheck, param `$epicAri` (ARI, required)
+- **queryKey `017c81cb-47b2-428d-aa84-def07084d49c`**
+- Query text in `src/twg/query.cql`; execution in `src/twg/spike-read.js`.
+
+Live execution proof:
+- Query Builder execute for MSD-4 returned children incl. MSD-19.
+- Panel (prod v3.x) footer: `TWG 017c81cb… (1 child)` for MSD-4;
+  Forge log: `TWG children epic=MSD-4 keys=MSD-19`. Story parent links
+  (MSD-6) are not in this relation — native JQL join remains primary.
+- Connector write: Admin Connected apps → ShipCheck PR Mirror CONNECTED;
+  sync log `success=true accepted=31` (1 repository + 30 PRs) after fixing
+  scope trio (`delete:object:jira`), SDK PullRequestObject shape, and
+  ingesting the repository entity in the same batch.

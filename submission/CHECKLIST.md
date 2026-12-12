@@ -23,9 +23,9 @@ manifest YAML OK, `forge lint` → `Not logged in…` (see KNOWN-ISSUES).
 
 | Artifact | Status | Evidence |
 |---|---|---|
-| Live deployment without local setup | PARTIAL→NEEDS-ME | Prod deployed v2.0.0 + demo-site install verified via CLI; judge Sharing link pending (founder, Console) |
+| Live deployment without local setup | PARTIAL→NEEDS-ME | Prod deployed v3.3.0 + demo-site installs verified; Sharing enabled by founder (2026-12-12) — copy link string into Devpost from Console Distribution |
 | Public repo + README §12 + .env.example | PASS | https://github.com/PhiBao/shipcheck (PUBLIC, pushed 2026-12-12); README full; `.env` ignored/untracked |
-| Proof links (install, query, objects, MCP) | PARTIAL | App ID + deployed versions verified; TWG query/connector/agent/MCP live proof pending spike registration + browser E2E |
+| Proof links (install, query, objects, MCP) | PASS-PARTIAL | TWG persisted query executes in panel (key 017c81cb-…, MSD-4 children); connector accepted=31 live; MCP tools enabled + endpoint OAuth-verified; Studio listing + Sharing-link string paste pending |
 | Sponsor write-ups + DX feedback | PASS draft | SUBMISSION.md partner section + field #16 |
 | Diagrams answering a question | PASS | docs/architecture.png, docs/twg-join.png (sources in docs/diagrams/) |
 | Favicon/identity | PASS | assets/mark.svg, assets/favicon.svg |

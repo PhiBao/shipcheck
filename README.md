@@ -182,10 +182,14 @@ ShipCheck panel: expect Blockers 2, Stale docs 1, Ownership 1. Then
   confirmed subtask MSD-20 created under MSD-6 → re-check “Nothing blocking”);
   copy-report fallback and repo-URL validation exercised; Rovo ShipCheck Helper
   answered with cited checks. Evidence: `docs/verification-msd4-clear.png`.
-- **Still pending (not claimed):** judge Sharing link (Console, founder),
-  TWG persisted-query registration (Query Builder returned generic errors —
-  see `docs/spike-twg-read.md`), connector objects in Rovo Search, MCP Studio
-  listing. Native Jira/Confluence join carries the product meanwhile.
+- **TWG live-verified (2026-12-12):** persisted query `shipcheck-epic-children`
+  registered (key `017c81cb-…`) and executed by the panel (footer shows key +
+  TWG child count); connector connected in Admin and synced **30 PRs,
+  accepted=31** into Teamwork Graph. MCP external tools enabled in Admin;
+  endpoint `https://mcp.atlassian.com/forge/<appId>` returns OAuth challenge
+  unauthenticated. Still pending: Rovo Studio tool-listing check, judge
+  Sharing-link string paste into Devpost. Native join remains the fallback.
+  Details: `docs/spike-twg-read.md`.
 - **Fixtures (labelled):** seeded DEMO content; `?shipcheckState=` demo states
   in the panel for rehearsal. Core signals are always computed from live
   Jira/Confluence data — fixtures only remove waiting/typing.
@@ -201,8 +205,8 @@ scope justifications, dependency-audit waiver, and residual risks:
 
 ## Limitations and roadmap
 
-- TWG persisted query + connector object type must be confirmed on a live
-  site (spike harness ready; native fallback covers judges meanwhile).
+- TWG has_child relation surfaces subtask children (story parent links are
+  counted via the native Jira join); TWG is corroboration, never the sole path.
 - Ownership signals use linked Done-work assignees (v1); richer people
   signals via TWG user/team data next.
 - PR→issue linking is a labelled heuristic; approvals are never fabricated.

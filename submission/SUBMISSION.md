@@ -82,5 +82,7 @@ with `issueIdOrKeys` associations (`src/twg/connector.js`); persisted query
 agent citations (`src/twg/spike-read.js`). Why necessary: the join *is* the
 product — no single-product API can prove staleness/blockers across systems.
 DX feedback: silent-empty on missing scopes + persisted-query registration
-friction; native fallback kept judges unblocked. (Founder: confirm spike
-PASS evidence before submitting this claim — see KNOWN-ISSUES.md.)
+friction; native fallback kept judges unblocked. Live proof (2026-12-12):
+registered key `017c81cb-…` executes in the panel (footer: TWG key + child
+count for MSD-4); connector connected in Admin, ingestion accepted=31
+(1 repository + 30 PRs). MCP tools also enabled in Admin as supporting stack.

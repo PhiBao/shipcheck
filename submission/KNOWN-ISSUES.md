@@ -6,14 +6,14 @@
    `.env` verified via `forge whoami`; app registered in ShipCheck space
    (ARI `405fbaf8-…`); lint clean (CLI 16.1); deployed dev+prod v2.0.0;
    installed Jira+Confluence on demo site `one-atlas-qvtr.atlassian.net`.
-   Remaining: founder generates the judge Sharing link in Console
-   (Distribution — no CLI command), TWG persisted-query registration
-   (attempted 2026-12-12 in Query Builder: generic execution errors —
-   see docs/spike-twg-read.md), MCP Studio listing check, video,
-   attestations. Panel/agent/write-path E2E verified live
+   Remaining: founder copies the judge Sharing link from Console
+   (Distribution — Sharing already enabled 2026-12-12), MCP Studio listing
+   check, video, attestations. TWG persisted query REGISTERED + live
+   (key 017c81cb-…, panel footer verified; connector accepted=31) —
+   bonus decision resolved: declare TWG. Panel/agent/write-path E2E verified live
    2026-12-12 on the demo site (MSD-4 lifecycle; subtasks MSD-19/MSD-20
-   created on demo data). If TWG registration stays blocked, declare the
-   MCP bonus instead at Gate 3 (founder decision).
+   created on demo data). TWG bonus declared (registered query live;
+   MCP enabled as supporting stack).
    README disclosure: Verification + Running (live proof “added at Gate 3”).
 2. **Video not made (by rule).** Event requires <5-min public YouTube.
    Per AGENTS.md §23 the agent must not script/record — founder decides
