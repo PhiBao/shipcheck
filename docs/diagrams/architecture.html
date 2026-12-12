@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist+Mono&family=Geist:wght@400;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <style>
-  body { margin:0; padding:28px 32px; background:#f7f5ef; color:#14161c; font-family:'Geist',system-ui,sans-serif; }
+  body { margin:0; padding:28px 32px 12px; background:#f7f5ef; color:#14161c; font-family:'Geist',system-ui,sans-serif; }
   .eyebrow { font-family:'Geist Mono',monospace; font-size:11px; letter-spacing:.18em; color:#5b6472; margin:0 0 6px; }
   h1 { font-family:'Instrument Serif',Georgia,serif; font-weight:400; font-size:34px; margin:0 0 18px; }
   .svg-wrap { overflow-x:auto; }
@@ -22,7 +22,7 @@
 <p class="eyebrow">SHIPCHECK · FORGE APP</p>
 <h1>ShipCheck architecture</h1>
 <div class="svg-wrap">
-<svg role="img" aria-labelledby="architecture-title architecture-desc" viewBox="0 0 1120 640" width="1120" height="640" xmlns="http://www.w3.org/2000/svg">
+<svg role="img" aria-labelledby="architecture-title architecture-desc" viewBox="0 0 1120 556" width="1120" height="556" xmlns="http://www.w3.org/2000/svg">
   <title id="architecture-title">ShipCheck architecture</title>
   <desc id="architecture-desc">Tech lead opens an epic in Jira; the UI Kit panel invokes the Forge resolver and domain checks, which read Jira and Confluence, query Teamwork Graph, and cache in Forge KVS. Rovo agent actions and MCP tools share the same checks; optional GitHub PRs mirror into Teamwork Graph.</desc>
   <defs>
@@ -123,10 +123,10 @@
     <text class="node-sub" x="832" y="462">optional · only when connected</text>
   </g>
   <!-- legend -->
-  <line x1="40" y1="580" x2="76" y2="580" stroke="#5b6472" stroke-width="1.2"/><text class="legend" x="84" y="584">SYNC REQUEST</text>
-  <line x1="220" y1="580" x2="256" y2="580" stroke="#5b6472" stroke-width="1" stroke-dasharray="4,3"/><text class="legend" x="264" y="584">RETURN / OPTIONAL</text>
-  <line x1="430" y1="580" x2="466" y2="580" stroke="#3d5a80" stroke-width="1.2"/><text class="legend" x="474" y="584">EXTERNAL API</text>
-  <line x1="580" y1="580" x2="616" y2="580" stroke="#0e6b6e" stroke-width="1.4"/><text class="legend" x="624" y="584">HEADLINE PATH</text>
+  <line x1="40" y1="528" x2="76" y2="528" stroke="#5b6472" stroke-width="1.2"/><text class="legend" x="84" y="532">SYNC REQUEST</text>
+  <line x1="220" y1="528" x2="256" y2="528" stroke="#5b6472" stroke-width="1" stroke-dasharray="4,3"/><text class="legend" x="264" y="532">RETURN / OPTIONAL</text>
+  <line x1="430" y1="528" x2="466" y2="528" stroke="#3d5a80" stroke-width="1.2"/><text class="legend" x="474" y="532">EXTERNAL API</text>
+  <line x1="580" y1="528" x2="616" y2="528" stroke="#0e6b6e" stroke-width="1.4"/><text class="legend" x="624" y="532">HEADLINE PATH</text>
 </svg>
 </div>
 </body>
