@@ -3,12 +3,13 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('@forge/resolver', () => ({
   default: class {
     define() {}
-    getBindings() {
+    getDefinitions() {
       return async () => ({});
     }
   },
 }));
 vi.mock('@forge/api', () => ({
+  route: (s, ...v) => s.reduce((a, x, i) => a + x + (v[i - 1] ?? ''), ''),
   default: {
     asUser: () => ({
       requestJira: async () => { throw new Error('network disabled in tests'); },
@@ -80,6 +81,17 @@ describe('createFollowupsCore', () => {
     expect(out.created[0].forKey).toBe('PROJ-119');
     expect(f.history).toHaveLength(1);
     expect(f.wasInvalidated()).toBe(true);
+  });
+
+  it('QA follow-ups are parented to the story so re-check clears', async () => {
+    const f = fakeDeps();
+    const out = await createFollowupsCore(f.deps, {
+      epicKey: 'PROJ-42',
+      selections: [sel({ kind: 'QA_MISSING', key: 'PROJ-120', summary: 'Add QA for PROJ-120' })],
+    });
+    expect(out.created).toHaveLength(1);
+    expect(f.calls[0].parentKey).toBe('PROJ-120');
+    expect(f.calls[0].epicKey).toBe('PROJ-42');
   });
 
   it('partial failure is reported per item, successes kept', async () => {

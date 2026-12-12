@@ -3,12 +3,13 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('@forge/resolver', () => ({
   default: class {
     define() {}
-    getBindings() {
+    getDefinitions() {
       return async () => ({});
     }
   },
 }));
 vi.mock('@forge/api', () => ({
+  route: (s, ...v) => s.reduce((a, x, i) => a + x + (v[i - 1] ?? ''), ''),
   default: {
     asUser: () => ({
       requestJira: async () => { throw new Error('network disabled in tests'); },

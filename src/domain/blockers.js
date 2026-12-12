@@ -65,7 +65,7 @@ export function findBlockers({ issues = [], pullRequests = [], now, minPrAgeHrs 
         key: issue.key,
         url: issue.url,
         ageHrs: hrs,
-        owner: issue.assigneeAccountId || undefined,
+        owner: issue.assigneeDisplayName || issue.assigneeAccountId || undefined,
         evidence: 'No QA subtask linked',
       });
     }

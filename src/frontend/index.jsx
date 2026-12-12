@@ -65,7 +65,7 @@ function buildShipReport(check, createdKeys) {
   if (created.length) {
     lines.push('', `Created subtasks: ${created.join(', ')}`);
   }
-  lines.push('', `Teamwork Graph query: ${check.queryKey || 'native join (TWG read pending login)'}`);
+  lines.push('', `Teamwork Graph query: ${check.queryKey || 'native join (Teamwork Graph read pending registration)'}`);
   return lines.join('\n');
 }
 
@@ -216,7 +216,7 @@ const App = () => {
   return (
     <Stack space="space.200">
       <Inline space="space.100" alignItems="center">
-        <Text><strong>✓ ShipCheck</strong></Text>
+        <Text>✓ ShipCheck</Text>
         {check && <Text color="subtle">{check.epicKey}</Text>}
         <Button appearance="subtle" onClick={() => load(epicKey || contextKey, true)}>Re-check</Button>
       </Inline>
@@ -265,7 +265,7 @@ const App = () => {
 
           <Stack space="space.100">
             <Inline space="space.100" alignItems="center">
-              <Text><strong>Blockers</strong></Text>
+              <Text>Blockers</Text>
               {(check.blockers || []).length > 0 ? (
                 <Lozenge appearance="error">{(check.blockers || []).length} to clear</Lozenge>
               ) : (
@@ -291,7 +291,7 @@ const App = () => {
 
           <Stack space="space.100">
             <Inline space="space.100" alignItems="center">
-              <Text><strong>Stale docs</strong></Text>
+              <Text>Stale docs</Text>
               {(check.staleDocs || []).length > 0 ? (
                 <Lozenge appearance="warning">{(check.staleDocs || []).length} stale</Lozenge>
               ) : (
@@ -309,7 +309,7 @@ const App = () => {
           </Stack>
 
           <Stack space="space.100">
-            <Text><strong>Ownership ({(check.ownerSuggestions || []).length})</strong></Text>
+            <Text>Ownership ({(check.ownerSuggestions || []).length})</Text>
             {(check.ownerSuggestions || []).map((o) => (
               <Text key={o.issueKey}>
                 {o.issueKey} → {o.suggestedAccountId} ({Math.round(o.confidence * 100)}%) · {o.reasons.join(', ')}
@@ -320,7 +320,7 @@ const App = () => {
 
           {detail && (
             <Stack space="space.100">
-              <Text><strong>{detail.title}</strong></Text>
+              <Text>{detail.title}</Text>
               {detail.lines.filter(Boolean).map((line, i) => (
                 <Text key={i} color="subtle">{line}</Text>
               ))}

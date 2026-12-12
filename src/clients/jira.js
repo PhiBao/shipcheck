@@ -1,7 +1,7 @@
 // Jira client: Forge backend REST calls mapped to domain input shapes.
 // Uses api.asUser().requestJira (permission-scoped to calling user).
 // Errors: thrown Error carries .status; 401/403 set .needsScope = true.
-import api from '@forge/api';
+import api, { route } from '@forge/api';
 
 const FIELDS = ['summary', 'issuetype', 'status', 'assignee', 'updated', 'resolutiondate', 'subtasks'];
 const PAGE_SIZE = 50;
@@ -30,7 +30,11 @@ function browseUrl(raw) {
 export function parseIssue(raw) {
   const f = (raw && raw.fields) || {};
   const subtasks = Array.isArray(f.subtasks) ? f.subtasks : [];
-  const hasQaSubtask = subtasks.some((s) => /qa|test/i.test(((s.fields || {}).issuetype || {}).name || ''));
+  const hasQaSubtask = subtasks.some((s) => {
+    const sf = s.fields || {};
+    const typeName = (sf.issuetype && sf.issuetype.name) || '';
+    return /qa|test/i.test(typeName) || /qa|test/i.test(sf.summary || '');
+  });
   const catKey = f.status && f.status.statusCategory && f.status.statusCategory.key;
   return {
     key: raw.key,
@@ -38,6 +42,7 @@ export function parseIssue(raw) {
     issueType: (f.issuetype && f.issuetype.name) || 'Unknown',
     statusCategory: catKey === 'done' ? 'Done' : 'In Progress',
     assigneeAccountId: (f.assignee && f.assignee.accountId) || null,
+    assigneeDisplayName: (f.assignee && f.assignee.displayName) || null,
     updatedAt: f.updated,
     resolvedAt: f.resolutiondate || null,
     hasQaSubtask,
@@ -46,7 +51,7 @@ export function parseIssue(raw) {
 }
 
 export async function getIssue(issueKey) {
-  const raw = await jiraFetch(`/rest/api/3/issue/${encodeURIComponent(issueKey)}?fields=${FIELDS.join(',')}`);
+  const raw = await jiraFetch(route`/rest/api/3/issue/${issueKey}?fields=${FIELDS.join(',')}`);
   return parseIssue(raw);
 }
 
@@ -58,7 +63,7 @@ export async function searchEpicChildren(epicKey) {
   for (let page = 0; page < MAX_PAGES; page += 1) {
     const body = { jql: `parent = ${epicKey} ORDER BY created ASC`, fields: FIELDS, maxResults: PAGE_SIZE };
     if (nextPageToken) body.nextPageToken = nextPageToken;
-    const data = await jiraFetch('/rest/api/3/search/jql', {
+    const data = await jiraFetch(route`/rest/api/3/search/jql`, {
       method: 'POST',
       headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
@@ -73,7 +78,7 @@ export async function searchEpicChildren(epicKey) {
 
 export async function getRemoteLinks(issueKey) {
   try {
-    const data = await jiraFetch(`/rest/api/3/issue/${encodeURIComponent(issueKey)}/remotelink`);
+    const data = await jiraFetch(route`/rest/api/3/issue/${issueKey}/remotelink`);
     const links = Array.isArray(data) ? data : [];
     return links
       .map((l) => ({ url: l.url, title: l.title, issueKey }))
@@ -85,15 +90,18 @@ export async function getRemoteLinks(issueKey) {
 }
 
 // T08 uses this via resolver (kept here as the single Jira-write seam).
-export async function createSubtask({ epicKey, summary, assigneeAccountId }) {
+// parentKey defaults to the epic; QA follow-ups pass the story key so the
+// new subtask actually clears the story's missing-QA signal on re-check.
+export async function createSubtask({ epicKey, parentKey, summary, assigneeAccountId }) {
+  const parent = parentKey || epicKey;
   const fields = {
-    project: { key: epicKey.split('-')[0] },
-    parent: { key: epicKey },
+    project: { key: parent.split('-')[0] },
+    parent: { key: parent },
     issuetype: { name: 'Sub-task' },
     summary,
   };
   if (assigneeAccountId) fields.assignee = { accountId: assigneeAccountId };
-  const data = await jiraFetch('/rest/api/3/issue', {
+  const data = await jiraFetch(route`/rest/api/3/issue`, {
     method: 'POST',
     headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
     body: JSON.stringify({ fields }),

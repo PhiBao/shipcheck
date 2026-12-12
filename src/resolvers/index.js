@@ -56,6 +56,7 @@ export async function getEpicSignalsCore(deps, epicKeyRaw, opts = {}) {
   try {
     children = await deps.jira.searchEpicChildren(epicKey);
   } catch (e) {
+    console.warn(`getEpicSignals search failed status=${e && e.status} message=${e && e.message}`);
     if (e && e.needsScope) {
       return { epicKey, error: 'NEEDS_SCOPE', needsScope: true, message: 'ShipCheck needs permission to read this epic. Ask a Jira admin to approve the app scopes, then retry.' };
     }
@@ -166,6 +167,7 @@ export async function createFollowupsCore(deps, payload = {}) {
     try {
       const made = await deps.jira.createSubtask({
         epicKey,
+        parentKey: s.kind === 'QA_MISSING' ? s.key : epicKey,
         summary: String(s.summary).trim(),
         assigneeAccountId: s.assigneeAccountId || null,
       });
@@ -255,4 +257,4 @@ resolver.define('deleteRepoConfig', async () => {
   return { ok: true };
 });
 
-export const handler = resolver.getBindings();
+export const handler = resolver.getDefinitions();

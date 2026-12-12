@@ -1,5 +1,5 @@
 // Confluence client: page lookup by remote-link URL, mapped to staleness inputs.
-import api from '@forge/api';
+import api, { route } from '@forge/api';
 
 async function confluenceFetch(path) {
   const res = await api.asUser().requestConfluence(path);
@@ -29,7 +29,7 @@ export async function getDocByUrl(url, linkedIssues = []) {
   const pageId = pageIdFromUrl(url);
   if (!pageId) return null;
   try {
-    const data = await confluenceFetch(`/wiki/rest/api/content/${pageId}?expand=version`);
+    const data = await confluenceFetch(route`/wiki/rest/api/content/${pageId}?expand=version`);
     return {
       pageId: String(data.id || pageId),
       title: data.title || `Page ${pageId}`,
