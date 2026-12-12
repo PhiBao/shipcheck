@@ -33,3 +33,16 @@
 ## Fallback invoked in design (DECISIONS §6)
 
 T06 resolver merges optional TWG result with native Jira/Confluence reads; missing scope/empty TWG never breaks the panel. Declared bonus (TWG vs MCP) is decided only after this spike passes at Gate 3.
+
+## Update 2026-12-12 — Query Builder attempt (browser, logged in)
+
+- Opened Query Builder for site `one-atlas-qvtr` (no login gate).
+- Draft `MATCH (epic:JiraWorkItem {ari: $id}) RETURN collect(distinct epic) AS epic`
+  executed without `$id` param: 0 results + error flag.
+- Clean param-free `MATCH (w:JiraWorkItem) RETURN w LIMIT 5`: same generic
+  error (“There was an issue running this query, please reach out to
+  Atlassian Support”), 0 results.
+- **No persisted query registered; no PASS claimed.** Next step needs schema
+  discovery (Query Assistant / object-type docs for exact labels + ARI
+  format) or Atlassian support — founder/Gate 3 decision: persist TWG bonus
+  effort vs declare MCP bonus (already implemented + lint-clean).

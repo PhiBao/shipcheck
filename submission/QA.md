@@ -10,7 +10,7 @@ Built in-window (23 commits, 2026-12-09, T01–T24): Jira issue panel,
 resolver orchestration with caching/history, domain signal logic,
 Jira/Confluence clients, Rovo agent + skill + 3 actions, MCP server +
 repo skill, Teamwork Graph connector (PR mirror) + persisted-query spike,
-GitHub PR ingest (optional token), tests (31), diagrams, README/security.
+GitHub PR ingest (optional token), tests (36), diagrams, README/security.
 Reused: Atlassian platform SDKs/Design System and documented APIs as
 providers (no prior project code, no starter business logic). AI coding
 agent assistance disclosed in README Provenance + submission field.

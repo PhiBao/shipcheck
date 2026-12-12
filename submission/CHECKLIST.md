@@ -32,9 +32,12 @@ manifest YAML OK, `forge lint` → `Not logged in…` (see KNOWN-ISSUES).
 | Judge Q&A (§23 six) | PASS draft | QA.md |
 | Logged-out access check | PARTIAL | curl 200: devpost rules, Atlassian docs (2026-12-09); repo/install/video links don't exist yet → re-check at submission |
 
-## Final verify (T24)
+## Final verify (T24 + live E2E 2026-12-12)
 
-`npm test` 31 passed · JSX parse OK · YAML OK · 23 commits · lint/deploy
-blocked only by `Not logged in`. Product is code-complete; submission is
-**not ready to send** until NEEDS-ME items clear (login/deploy/link/video/
-attestations/public repo).
+`npm test` 36 passed · `forge lint` clean (CLI 16.1) · deployed v2.7.0
+dev+prod · installed on demo site · browser E2E passed (panel signals,
+evidence drawer, confirmed subtask creation MSD-19/MSD-20, re-check clears,
+copy-report fallback, repo validation, Rovo agent cited answer;
+`docs/verification-msd4-clear.png`). Submission is **not ready to send**
+until NEEDS-ME items clear (judge Sharing link/video/attestations/public
+repo; TWG registration or MCP-bonus decision).

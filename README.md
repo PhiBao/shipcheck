@@ -27,7 +27,7 @@ persisted Teamwork Graph query `shipcheck_epic_signals` — query-key prefix
 shown in the panel footer once registered post-login (`src/twg/spike-read.js:59`) ·
 connector objects via `graph.setObjects` (`src/twg/connector.js:119`) ·
 MCP endpoint `https://mcp.atlassian.com/forge/<appId>` (`src/mcp/tools.js`,
-`mcpEndpoint()`) · `npm test` (31 tests).
+`mcpEndpoint()`) · `npm test` (36 tests).
 
 ## Product
 
@@ -146,7 +146,7 @@ Prerequisites: Node.js 22.x (22.23.4+) or 24.x; npm. Use the pinned CLI via
 
 ```bash
 npm install
-npm test            # vitest — domain, resolver, actions, connector, abuse (31)
+npm test            # vitest — domain, resolver, actions, connector, abuse + jira-client (36)
 npm run lint        # forge lint (needs login — see below)
 
 # Founder login (scoped API token; never commit it):
@@ -175,10 +175,15 @@ ShipCheck panel: expect Blockers 2, Stale docs 1, Ownership 1. Then
 - **Implemented & real (no login needed to inspect):** domain logic, resolver
   orchestration with injected clients, panel states, abuse guards, connector
   transform + GitHub mapping — covered by `npm test`.
-- **Live after login (Gate 3):** production deploy + sharing link on a fresh
-  site, TWG persisted-query registration, connector objects in Rovo Search,
-  agent citations, MCP tool listing. Until then these are **blocked, not
-  claimed** (`docs/spike-*.md` with exact errors + founder steps).
+- **Live-verified on demo site (2026-12-12, browser E2E):** panel renders and
+  computes real signals (MSD-4: MSD-6 missing-QA detected → evidence drawer →
+  confirmed subtask MSD-20 created under MSD-6 → re-check “Nothing blocking”);
+  copy-report fallback and repo-URL validation exercised; Rovo ShipCheck Helper
+  answered with cited checks. Evidence: `docs/verification-msd4-clear.png`.
+- **Still pending (not claimed):** judge Sharing link (Console, founder),
+  TWG persisted-query registration (Query Builder returned generic errors —
+  see `docs/spike-twg-read.md`), connector objects in Rovo Search, MCP Studio
+  listing. Native Jira/Confluence join carries the product meanwhile.
 - **Fixtures (labelled):** seeded DEMO content; `?shipcheckState=` demo states
   in the panel for rehearsal. Core signals are always computed from live
   Jira/Confluence data — fixtures only remove waiting/typing.
