@@ -1,4 +1,10 @@
-# SUBMISSION.md — Codegeist 2026 draft (NOT SENT — Gate 3 review)
+# SUBMISSION.md — Codegeist 2026 (SUBMITTED 2026-12-13)
+
+Submitted via Devpost MCP: https://devpost.com/software/shipcheck-c2p18w
+(submission_id 1347805, submitted_at 2026-12-13T06:07:17-05:00).
+Founder can recheck and edit fields on Devpost until the deadline.
+
+Original draft notes follow for reference.
 
 Deadline: Tue Dec 22, 2026, 12:00 PM Pacific. Fields mirror the live
 Devpost form. NEEDS-FOUNDER means only the founder can answer or attest.
