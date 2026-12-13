@@ -9,9 +9,8 @@ in the private Gate 3 payload outside this public repo.
 
 - **Name:** ShipCheck
 - **Tagline:** The release reviewer that tells you what's missing before you ship.
-- **Video URL:** NEEDS-FOUNDER — upload `out/shipcheck.mp4` from the local
-  open-video-demo project (62 seconds, public YouTube, under 5 minutes)
-  and paste the URL here.
+- **Video URL:** https://youtu.be/qTxSgdTeojo (public, 62s)
+- **Devpost draft:** https://devpost.com/software/shipcheck-c2p18w (Draft, not submitted)
 - **Built with:** Atlassian Forge, Jira, Confluence, Teamwork Graph, Rovo,
   MCP, TypeScript, React (UI Kit)
 - **Links:** repo https://github.com/PhiBao/shipcheck ·
